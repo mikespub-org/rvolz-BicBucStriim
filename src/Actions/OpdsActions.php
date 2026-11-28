@@ -420,6 +420,11 @@ class OpdsActions extends DefaultActions
         $linkGenerator = $this->getLinkGenerator();
         // Set dir for bbs db and thumbnails (relative to root)
         $linkGenerator->setDataUri($this->thumbs()->dataUri);
+        // @todo fbreader only supports /buy for indirect acquisition, so we'll
+        // use direct acquisition link with basic authentication for book links
+        if ($settings->must_login == 2) {
+            $linkGenerator->setProtected(true);
+        }
 
         $root = $this->requester->getRootUrl();
         $gen = new OpdsGenerator(

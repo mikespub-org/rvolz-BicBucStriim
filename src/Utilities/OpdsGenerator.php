@@ -663,7 +663,7 @@ class OpdsGenerator
             $mt = CalibreUtil::titleMimeType($bp);
             if ($this->protected) {
                 // @todo support indirect download link based on some criteria
-                $this->indirectDownloadLink($titleLink . '/showaccess/', $mt);
+                $this->indirectDownloadLink($this->bbs_root . $this->linkGenerator->getDataLink($format), $mt);
             } else {
                 $this->directDownloadLink($this->bbs_root . $this->linkGenerator->getDataLink($format), $mt);
             }
@@ -845,7 +845,8 @@ class OpdsGenerator
      */
     public function indirectDownloadLink($href, $type)
     {
-        $this->link($href, 'text/html', 'http://opds-spec.org/acquisition', null, $type);
+        // @todo fbreader only supports /buy for indirect acquisition
+        $this->link($href, 'text/html', 'http://opds-spec.org/acquisition/buy', null, $type);
     }
 
     /**

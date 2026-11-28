@@ -154,7 +154,7 @@ class OpdsGeneratorTest extends PHPUnit\Framework\TestCase
         $this->assertEquals($expected, $result);
     }
 
-    public function testPartialAcquisitionEntryWithProtection(): void
+    public function testPartialAcquisitionEntryWithAccessProtection(): void
     {
         // @todo align opds routes with or without /opds/
         $expected = '<entry>
@@ -169,10 +169,41 @@ class OpdsGeneratorTest extends PHPUnit\Framework\TestCase
  <dc:language>deu</dc:language>
  <link href="/bbs/titles/2/thumbnail/" type="image/png" rel="http://opds-spec.org/image/thumbnail"/>
  <link href="/bbs/titles/2/cover/" type="image/jpeg" rel="http://opds-spec.org/image"/>
- <link href="/bbs/titles/2/showaccess/" type="text/html" rel="http://opds-spec.org/acquisition">
+ <link href="/bbs/titles/2/access/Trutz%20Simplex%20-%20Hans%20Jakob%20Christoffel%20von%20Grimmelshausen.epub" type="application/epub+zip" rel="http://opds-spec.org/acquisition"/>
+ <link href="/bbs/titles/2/access/Trutz%20Simplex%20-%20Hans%20Jakob%20Christoffel%20von%20Grimmelshausen.mobi" type="application/x-mobipocket-ebook" rel="http://opds-spec.org/acquisition"/>
+ <category term="Biografien &amp; Memoiren" label="Biografien &amp; Memoiren"/>
+</entry>
+';
+        $just_book = $this->calibre->title(2);
+        $book = $this->calibre->titleDetailsOpds($just_book);
+        $this->gen->linkGenerator->setProtected(true);
+        $this->gen->openStream(null);
+        $this->gen->partialAcquisitionEntry($book);
+        $result = $this->gen->closeStream();
+        $this->gen->linkGenerator->setProtected(false);
+        #print_r($result);
+        $this->assertEquals($expected, $result);
+    }
+
+    public function testPartialAcquisitionEntryWithIndirectProtectionTodo(): void
+    {
+        // @todo align opds routes with or without /opds/
+        $expected = '<entry>
+ <id>urn:bicbucstriim:/bbs/titles/2</id>
+ <title>Trutz Simplex</title>
+ <dc:issued>2012</dc:issued>
+ <updated>2012-01-01T11:59:59' . $this->genTimestampOffset('2012-01-01T11:59:59') . '</updated>
+ <author>
+  <name>Grimmelshausen, Hans Jakob Christoffel von</name>
+ </author>
+ <content type="text/html"></content>
+ <dc:language>deu</dc:language>
+ <link href="/bbs/titles/2/thumbnail/" type="image/png" rel="http://opds-spec.org/image/thumbnail"/>
+ <link href="/bbs/titles/2/cover/" type="image/jpeg" rel="http://opds-spec.org/image"/>
+ <link href="/bbs/titles/2/access/Trutz%20Simplex%20-%20Hans%20Jakob%20Christoffel%20von%20Grimmelshausen.epub" type="text/html" rel="http://opds-spec.org/acquisition/buy">
   <opds:indirectAcquisition type="application/epub+zip"/>
  </link>
- <link href="/bbs/titles/2/showaccess/" type="text/html" rel="http://opds-spec.org/acquisition">
+ <link href="/bbs/titles/2/access/Trutz%20Simplex%20-%20Hans%20Jakob%20Christoffel%20von%20Grimmelshausen.mobi" type="text/html" rel="http://opds-spec.org/acquisition/buy">
   <opds:indirectAcquisition type="application/x-mobipocket-ebook"/>
  </link>
  <category term="Biografien &amp; Memoiren" label="Biografien &amp; Memoiren"/>
@@ -180,10 +211,13 @@ class OpdsGeneratorTest extends PHPUnit\Framework\TestCase
 ';
         $just_book = $this->calibre->title(2);
         $book = $this->calibre->titleDetailsOpds($just_book);
+        // @todo support indirect download link based on some criteria
         $this->gen->setProtected(true);
+        $this->gen->linkGenerator->setProtected(true);
         $this->gen->openStream(null);
         $this->gen->partialAcquisitionEntry($book);
         $result = $this->gen->closeStream();
+        $this->gen->linkGenerator->setProtected(false);
         #print_r($result);
         $this->assertEquals($expected, $result);
     }

@@ -55,6 +55,7 @@ class MainActions extends DefaultActions
             'main-title' => ['GET', '/titles/{id}/', [$self, 'title']],
             'main-cover-v1' => ['GET', '/titles/{id}/cover/', [$self, 'cover']],
             'main-book' => ['GET', '/titles/{id}/file/{file}', [$self, 'book']],
+            'main-access' => ['GET', '/titles/{id}/access/{file}', [$self, 'access']],
             'main-kindle' => ['POST', '/titles/{id}/kindle/{file}', [$self, 'kindle']],
             'main-thumbnail-v1' => ['GET', '/titles/{id}/thumbnail/', [$self, 'thumbnail']],
             'main-titles-v1' => ['GET', '/titleslist/{page}/', [$self, 'titlesSlice']],
@@ -433,6 +434,10 @@ class MainActions extends DefaultActions
     public function book($id, $file)
     {
         $settings = $this->settings();
+        if ($settings->must_login == 2 && !$this->requester->isAuthenticated()) {
+            // for web clients using form authentication
+            return $this->showLogin();
+        }
 
         // parameter checking
         if (!is_numeric($id)) {
@@ -500,6 +505,21 @@ class MainActions extends DefaultActions
     public function book_v2($id, $format, $fname)
     {
         return $this->book($id, "$fname.$format");
+    }
+
+    /**
+     * Return the selected file for the book with ID.
+     * Route: /titles/{id}/access/{file}
+     * @return Response
+     */
+    public function access($id, $file)
+    {
+        $settings = $this->settings();
+        if (!$this->requester->isAuthenticated()) {
+            // for OPDS clients with basic authentication
+            return $this->responder->authenticate($settings['appname']);
+        }
+        return $this->book($id, $file);
     }
 
     /**

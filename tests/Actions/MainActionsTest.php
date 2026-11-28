@@ -94,6 +94,10 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
                 ['id' => 7, 'file' => 'The%20Stones%20of%20Venice%2C%20Volume%20II%20-%20John%20Ruskin.epub'], 10198,
                 'GET', '/titles/{id}/file/{file}', ['$self', 'book'],
             ],
+            'main-access' => [
+                ['id' => 7, 'file' => 'The%20Stones%20of%20Venice%2C%20Volume%20II%20-%20John%20Ruskin.epub'], 'Please authenticate',
+                'GET', '/titles/{id}/access/{file}', ['$self', 'book'],
+            ],
             'main-kindle' => [
                 ['id' => 7, 'file' => 'The%20Stones%20of%20Venice%2C%20Volume%20II%20-%20John%20Ruskin.epub'], 'hello',
                 'POST', '/titles/{id}/kindle/{file}', ['$self', 'kindle'],

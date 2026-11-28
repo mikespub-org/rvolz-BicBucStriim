@@ -12,6 +12,7 @@ class LinkGenerator
 {
     # dir for bbs db and thumbnails (relative to root)
     public string $dataUri = 'data';
+    public bool $protected = false;
     public int $version = 1;
 
     public function __construct(private readonly ActionRegistry $registry) {}
@@ -19,6 +20,11 @@ class LinkGenerator
     public function setDataUri(string $dataUri): void
     {
         $this->dataUri = $dataUri;
+    }
+
+    public function setProtected(bool $protected): void
+    {
+        $this->protected = $protected;
     }
 
     public function setVersion(int $version): void
@@ -50,6 +56,9 @@ class LinkGenerator
 
     public function getDataLink(\BicBucStriim\Calibre\Data $data): string
     {
+        if ($this->protected) {
+            return $this->getPath('main-access', ['id' => $data->book, 'file' => $data->name . '.' . strtolower($data->format)]);
+        }
         if ($this->version == 2) {
             return $this->getPath('main-book-v2', ['id' => $data->book, 'format' => strtolower($data->format), 'fname' => $data->name]);
         }

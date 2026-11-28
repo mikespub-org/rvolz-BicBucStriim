@@ -105,6 +105,34 @@ class LoginMiddleware extends DefaultMiddleware
             $responder = new ResponseUtil(null);
             return $responder->redirect($this->requester->getRootUrl() . '/login/');
         }
+        if ($settings->must_login == 2) {
+            // see main-book route in MainActions
+            if (str_starts_with($resource, '/titles/') && preg_match('~^/titles/\d+/file/~', $resource)) {
+                // we need to initialize $this->setAuth() if we want to check in MainActions
+                $this->is_authenticated($request);
+                // special case book page
+                $this->log()->debug('login: file page authorized');
+                return false;
+            }
+            // see main-book-v2 route in MainActions
+            if (str_starts_with($resource, '/static/files/')) {
+                // we need to initialize $this->setAuth() if we want to check in MainActions
+                $this->is_authenticated($request);
+                // special case book page
+                $this->log()->debug('login: static files page authorized');
+                return false;
+            }
+        }
+        // see main-access route in MainActions
+        if (str_starts_with($resource, '/titles/') && preg_match('~^/titles/\d+/access/~', $resource)) {
+            if (!$this->is_authenticated($request)) {
+                // for OPDS clients with basic authentication
+                $this->log()->debug('login: unauthorized access request');
+                $responder = new ResponseUtil(null);
+                return $responder->authenticate($this->realm);
+            }
+            return false;
+        }
         if ($resource === '/login/') {
             // we need to initialize $this->setAuth() if we want to login in MainActions
             $this->is_authenticated($request);
