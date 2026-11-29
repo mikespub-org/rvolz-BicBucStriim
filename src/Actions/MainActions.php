@@ -530,6 +530,10 @@ class MainActions extends DefaultActions
     public function kindle($id, $file)
     {
         $settings = $this->settings();
+        if ($settings->must_login == 2 && !$this->requester->isAuthenticated()) {
+            // for web clients using form authentication
+            return $this->showLogin();
+        }
 
         // parameter checking
         if (!is_numeric($id)) {
@@ -547,6 +551,15 @@ class MainActions extends DefaultActions
         }
 
         $details = $this->calibre()->titleDetails($settings['lang'], $id);
+        if (is_null($details)) {
+            $this->log()->warning("kindle: no book details found for " . $id);
+            return $this->notFound();
+        }
+        // for people trying to circumvent filtering by direct access
+        if ($this->titleForbidden($details)) {
+            $this->log()->warning("kindle: requested book not allowed for user: " . $id);
+            return $this->notFound();
+        }
         $filename = "";
         if ($details['series'] != null) {
             $filename .= $details['series'][0]->name;

@@ -3,7 +3,7 @@
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\DefaultActions;
 use BicBucStriim\Actions\MainActions;
-use BicBucStriim\Calibre\Data;
+use BicBucStriim\AppData\Settings;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\RouteUtil;
 use BicBucStriim\Utilities\TestHelper;
@@ -309,21 +309,33 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testMainKindle(): void
     {
-        $_SERVER['REQUEST_METHOD'] = 'POST';
-        $_SERVER['CONTENT_TYPE'] = 'multipart/form-data';
-        $_POST['email'] = 'kindle@example.org';
         $uri = '/titles/7/kindle/The%20Stones%20of%20Venice%2C%20Volume%20II%20-%20John%20Ruskin.epub';
+        $data = ['email' => 'kindle@example.org'];
 
         $app = TestHelper::getApp();
         $app->getContainer()->set(Mailer::class, new Mailer(Mailer::MOCK));
 
         $expected = 'The book has been sent!';
-        $request = RequestUtil::getServerRequest('POST', $uri);
+        $request = RequestUtil::getServerRequest('POST', $uri, $data);
         $response = $app->handle($request);
-        unset($_SERVER['REQUEST_METHOD']);
-        unset($_SERVER['CONTENT_TYPE']);
-        unset($_POST['email']);
         $this->assertStringContainsString($expected, (string) $response->getBody());
         $this->assertEquals(200, $response->getStatusCode());
+    }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    public function testMainKindleShowsLoginPageWhenDownloadsRequireLogin(): void
+    {
+        $app = TestHelper::getAppWithContainer();
+        $settings = $app->getContainer()->get(Settings::class);
+        $settings->must_login = 2;
+        $app->getContainer()->set(Settings::class, $settings);
+
+        $action = new MainActions($app->getContainer());
+        $request = RequestUtil::getServerRequest('POST', '/titles/7/kindle/book.epub');
+        $action->initialize($request, null);
+        $response = $action->kindle('7', 'book.epub');
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertStringContainsString('<title>BicBucStriim :: Login</title>', (string) $response->getBody());
     }
 }

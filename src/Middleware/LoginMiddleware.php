@@ -114,11 +114,19 @@ class LoginMiddleware extends DefaultMiddleware
                 $this->log()->debug('login: file page authorized');
                 return false;
             }
+            // see main-kindle route in MainActions
+            if (str_starts_with($resource, '/titles/') && preg_match('~^/titles/\d+/kindle/~', $resource)) {
+                // we need to initialize $this->setAuth() if we want to check in MainActions
+                $this->is_authenticated($request);
+                // special case kindle page
+                $this->log()->debug('login: kindle page authorized');
+                return false;
+            }
             // see main-book-v2 route in MainActions
             if (str_starts_with($resource, '/static/files/')) {
                 // we need to initialize $this->setAuth() if we want to check in MainActions
                 $this->is_authenticated($request);
-                // special case book page
+                // special case book-v2 page
                 $this->log()->debug('login: static files page authorized');
                 return false;
             }
@@ -340,7 +348,7 @@ class LoginMiddleware extends DefaultMiddleware
                 return null;
             }
             $auth = base64_decode($auth_array1[1]);
-            return preg_split('/:/', $auth);
+            return preg_split('/:/', $auth, 2);
         } else {
             return null;
         }

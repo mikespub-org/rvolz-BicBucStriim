@@ -376,4 +376,18 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         $this->assertFalse($result);
         unset($_SESSION[\Aura\Auth\Auth::class]);
     }
+
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    public function testHttpBasicPasswordMayContainColons(): void
+    {
+        $app = TestHelper::getAppWithContainer();
+        $settings = $app->getContainer()->get(Settings::class);
+        $request = RequestUtil::getServerRequest('GET', '/admin/');
+        $request = $request->withHeader('Authorization', 'Basic ' . base64_encode('admin:p:a:ss'));
+        $middleware = new LoginMiddleware($app->getContainer(), $settings['appname'], []);
+
+        $method = new \ReflectionMethod($middleware, 'checkHttpAuth');
+        $this->assertSame(['admin', 'p:a:ss'], $method->invoke($middleware, $request));
+    }
 }
