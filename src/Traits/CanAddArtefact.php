@@ -82,7 +82,7 @@ trait CanAddArtefact
             return null;
         }
 
-        // @todo use relative url for thumbnails
+        // @internal use relative url for thumbnails
         $baseDir = dirname(__DIR__, 2);
         if (str_starts_with($fname, $baseDir)) {
             // url => ./data/authors/author_64_thm.png

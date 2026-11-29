@@ -21,8 +21,8 @@ final readonly class RouteEntry
      *        [ActionClass::class, 'methodName'] (initialize()d via AppTrait and
      *        portable across every framework) or a context-free Closure (no
      *        action instance, so no initialize(); see ActionResolver::resolve()).
-     *        Note: `callable` cannot be used in a native union type (reserved
-     *        keyword), so the two concrete shapes are spelled out.
+     * @internal `callable` cannot be used in a native union type (reserved
+     *           keyword), so the two concrete shapes are spelled out.
      */
     public function __construct(
         public string $name,

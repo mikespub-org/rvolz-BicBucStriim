@@ -16,7 +16,8 @@ if (!function_exists('\BicBucStriim\Middleware\getMiddlewareInstances')) {
     {
         return [
             new CalibreConfigMiddleware($container),
-            new LoginMiddleware($container, $settings['appname'], ['js', 'img', 'style', 'static']),
+            // Note: static file resources should be handled by the web server, not by Slim
+            new LoginMiddleware($container, $settings['appname'], ['js', 'img', 'style']),
             new OwnConfigMiddleware($container, $settings['knownConfigs']),
         ];
     }

@@ -54,7 +54,7 @@ class Calibrething extends Model
     {
         // Unless/until we support different types of artefacts per entity, the default is the Calibre type
         $ltype ??= $this->ctype;
-        // Note: we cannot use $this->ownLinkList ?? [] directly here due to lazy loading
+        // @internal we cannot use $this->ownLinkList ?? [] directly here due to lazy loading
         $links = $this->ownLinkList;
         return array_values(array_filter($links ?? [], function ($link) use ($ltype) {
             return $link->ltype == $ltype;
@@ -80,7 +80,7 @@ class Calibrething extends Model
     {
         // Unless/until we support different types of artefacts per entity, the default is the Calibre type
         $ntype ??= $this->ctype;
-        // Note: we cannot use $this->ownNoteList ?? [] directly here due to lazy loading
+        // @internal we cannot use $this->ownNoteList ?? [] directly here due to lazy loading
         $notes = $this->ownNoteList;
         $notes = array_values(array_filter($notes ?? [], function ($note) use ($ntype) {
             return $note->ntype == $ntype;
@@ -111,7 +111,7 @@ class Calibrething extends Model
     {
         // Unless/until we support different types of artefacts per entity, the default is the Calibre type
         $atype ??= $this->ctype;
-        // Note: we cannot use $this->ownArtefactList ?? [] directly here due to lazy loading
+        // @internal we cannot use $this->ownArtefactList ?? [] directly here due to lazy loading
         $artefacts = $this->ownArtefactList;
         $artefacts = array_values(array_filter($artefacts ?? [], function ($artefact) use ($atype) {
             return $artefact->atype == $atype;

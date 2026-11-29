@@ -19,6 +19,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
+use Slim\Routing\RouteContext;
 
 class LoginMiddleware extends DefaultMiddleware
 {
@@ -28,8 +29,7 @@ class LoginMiddleware extends DefaultMiddleware
     protected $static_resource_paths;
 
     /**
-     * Initialize the PDO connection and merge user
-     * config with defaults.
+     * Initialize the configuration
      *
      * @param string $realm
      * @param array<string> $statics
@@ -77,8 +77,10 @@ class LoginMiddleware extends DefaultMiddleware
         $settings = $this->settings();
         $resource = $this->requester->getPathInfo();
         $this->log()->debug('login resource: ' . $resource);
+        // @todo as we know the route here, we could check roles for gatekeeper, or methods for isAuthenticated() etc.
+        //$routeContext = RouteContext::fromRequest($request);
         if ($settings->must_login == 1) {
-            if ($this->is_static_resource(resource: $resource)) {
+            if ($this->is_static_resource($resource)) {
                 return false;
             }
             // we need to initialize $this->setAuth() here to identify the user
@@ -90,20 +92,19 @@ class LoginMiddleware extends DefaultMiddleware
                 $this->log()->debug('login: login page authorized');
                 return false;
             }
-            if (stripos($resource, '/opds') === 0) {
+            // see opds-* routes in OpdsActions
+            if (str_starts_with($resource, '/opds/')) {
+                // for OPDS clients with basic authentication
                 $this->log()->debug('login: unauthorized OPDS request');
-                $responder = new ResponseUtil(null);
-                return $responder->authenticate($this->realm);
+                return $this->makeAuthenticate();
             }
+            // see meta-* routes in MetadataActions
             if ($request->getMethod() != 'GET' && $this->requester->isXhr()) {
                 $this->log()->debug('login: unauthorized XMLHttpRequest = Ajax request');
-                $responder = new ResponseUtil(null);
-                return $responder->authenticate($this->realm);
+                return $this->makeAuthenticate();
             }
-            $this->log()->debug('login: redirecting to login');
             // app->redirect not useable in middleware
-            $responder = new ResponseUtil(null);
-            return $responder->redirect($this->requester->getRootUrl() . '/login/');
+            return $this->makeRedirectLogin();
         }
         if ($settings->must_login == 2) {
             // see main-book route in MainActions
@@ -130,14 +131,14 @@ class LoginMiddleware extends DefaultMiddleware
                 $this->log()->debug('login: static files page authorized');
                 return false;
             }
+            // continue with rules below
         }
         // see main-access route in MainActions
         if (str_starts_with($resource, '/titles/') && preg_match('~^/titles/\d+/access/~', $resource)) {
             if (!$this->is_authenticated($request)) {
                 // for OPDS clients with basic authentication
                 $this->log()->debug('login: unauthorized access request');
-                $responder = new ResponseUtil(null);
-                return $responder->authenticate($this->realm);
+                return $this->makeAuthenticate();
             }
             return false;
         }
@@ -155,19 +156,17 @@ class LoginMiddleware extends DefaultMiddleware
             $this->log()->debug('login: logout page authorized');
             return false;
         }
-        if (stripos($resource, '/admin') === 0) {
-            if (!$this->is_static_resource($resource) && !$this->is_authenticated($request)) {
-                $this->log()->debug('login: redirecting to login');
-                $responder = new ResponseUtil(null);
-                return $responder->redirect($this->requester->getRootUrl() . '/login/');
+        // see admin-* routes in AdminActions
+        if (str_starts_with($resource, '/admin/')) {
+            if (!$this->is_authenticated($request)) {
+                return $this->makeRedirectLogin();
             }
             return false;
         }
+        // see extra-* routes in ExtraActions
         if (str_starts_with($resource, '/extra/')) {
             if (!$this->is_authenticated($request)) {
-                $this->log()->debug('login: redirecting to login');
-                $responder = new ResponseUtil(null);
-                return $responder->redirect($this->requester->getRootUrl() . '/login/');
+                return $this->makeRedirectLogin();
             }
             return false;
         }
@@ -200,6 +199,27 @@ class LoginMiddleware extends DefaultMiddleware
     }
 
     /**
+     * Summary of makeAuthenticate
+     * @return Response
+     */
+    protected function makeAuthenticate()
+    {
+        $responder = new ResponseUtil(null);
+        return $responder->authenticate($this->realm);
+    }
+
+    /**
+     * Summary of makeRedirectLogin
+     * @return Response
+     */
+    protected function makeRedirectLogin()
+    {
+        $this->log()->debug('login: redirecting to login');
+        $responder = new ResponseUtil(null);
+        return $responder->redirect($this->requester->getRootUrl() . '/login/');
+    }
+
+    /**
      * Static resources must not be protected. Return true if the requested resource
      * belongs to a static resource path, else false.
      * @return bool
@@ -210,9 +230,15 @@ class LoginMiddleware extends DefaultMiddleware
         if (!empty($path_parts)) {
             # Some OPDS clients like Aldiko don't send auth information for image resources so we have to handle them here
             # FIXME better solution for resources
-            if (sizeof($path_parts) == 5 && ($path_parts[3] == 'cover' || $path_parts[3] == 'thumbnail')) {
+            // see main-cover-v1 and main-thumbnail-v1 routes in MainActions
+            if (sizeof($path_parts) == 5 && $path_parts[1] == 'titles' && ($path_parts[3] == 'cover' || $path_parts[3] == 'thumbnail')) {
                 return true;
             }
+            // see main-cover-v2 and main-thumbnail-v2 routes in MainActions
+            if (sizeof($path_parts) == 5 && $path_parts[1] == 'static' && ($path_parts[2] == 'covers' || $path_parts[2] == 'titlethumbs')) {
+                return true;
+            }
+            // @internal static file resources should be handled by the web server, not by Slim
             foreach ($this->static_resource_paths as $static_resource_path) {
                 if (strcasecmp($static_resource_path, $path_parts[1]) === 0) {
                     return true;
@@ -237,12 +263,12 @@ class LoginMiddleware extends DefaultMiddleware
         }
         $session = $this->makeSession($request, $this->requester->getBasePath());
         $authTracker = $this->makeAuthTracker($request, $session, $this->bbs()->mydb);
-        // @todo this sets 'auth' attribute on $this->request
+        // @internal this sets 'auth' attribute on $this->request
         $this->requester->setAuth($authTracker);
         try {
             $authService = $this->getAuthService();
             $authService->resume($authTracker);
-            // @todo this sets 'session' attribute on $this->request
+            // @internal this sets 'session' attribute on $this->request
             $this->requester->setSession($session);
         } catch (\ErrorException $e) {
             $this->log()->warning('login error: bad cookie data ' . var_export($e::class, true));

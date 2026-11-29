@@ -688,7 +688,7 @@ class MainActions extends DefaultActions
         /** @var Author $author */
         $author = $tl['author'];
         $author->thumbnail = $this->bbs()->author($id)->getThumbnail();
-        // Note: $author->note comes from Calibre DB
+        // @internal $author->note comes from Calibre DB
         $note = $this->bbs()->author($id)->getNote();
         if (!is_null($note)) {
             $author->notes_source = $note->ntext;
@@ -702,7 +702,7 @@ class MainActions extends DefaultActions
             $author->notes = null;
         }
 
-        // Note: $author->link comes from Calibre DB
+        // @internal $author->link comes from Calibre DB
         $author->links = $this->bbs()->author($id)->getLinks();
         return $this->render('author_detail.twig', [
             'page' => $this->buildPage('author_details', 3, 2),
@@ -736,7 +736,7 @@ class MainActions extends DefaultActions
             $this->log()->debug('authorNotes: author id not found ' . $id);
             return $this->notFound();
         }
-        // Note: $author->note comes from Calibre DB
+        // @internal $author->note comes from Calibre DB
         $note = $this->bbs()->author($id)->getNote();
         if (!is_null($note)) {
             $author->notes_source = $note->ntext;

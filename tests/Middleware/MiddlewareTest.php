@@ -75,9 +75,17 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
                 'GET', '/titles/{id}/thumbnail/', ['$self', 'thumbnail'],
             ],
             // temporary routes for the tailwind templates (= based on the v2.x frontend)
+            'cover2' => [
+                ['id' => 7], 168310,
+                'GET', '/static/covers/{id}/', ['$self', 'cover'],
+            ],
             'thumbnail2' => [
                 ['id' => 7], 51232,
                 'GET', '/static/titlethumbs/{id}/', ['$self', 'thumbnail'],
+            ],
+            'book2' => [
+                ['id' => 7, 'format' => 'epub', 'fname' => 'The%20Stones%20of%20Venice%2C%20Volume%20II%20-%20John%20Ruskin'], 10198,
+                'GET', '/static/files/{id}/{format}/{fname}/', ['$self', 'book'],
             ],
             // for redirect etc. specify the expected header(s)
             'admin' => [
@@ -159,7 +167,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
 
             // Expect to be redirected here, except for login and static resources
             $expected = ['Location' => 'vendor/bin/login/'];
-            $noRedirect = ['/login/', '/cover/', '/thumbnail/'];
+            $noRedirect = ['/login/', '/cover/', '/thumbnail/', '/covers/', '/titlethumbs/'];
             foreach ($noRedirect as $skip) {
                 if (str_contains((string) $pattern, $skip)) {
                     $expected = (string) $output;
@@ -216,7 +224,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
                 ->onlyMethods(['is_authenticated'])
                 ->getMock();
             // Not expects($this->once()) because this will not be called for static resources
-            if (in_array($this->dataName(), ['cover', 'thumbnail'])) {
+            if (in_array($this->dataName(), ['cover', 'thumbnail', 'cover2', 'thumbnail2'])) {
                 $middleware->expects($this->never())->method('is_authenticated')->willReturn(true);
             } else {
                 $middleware->expects($this->once())->method('is_authenticated')->willReturn(true);
