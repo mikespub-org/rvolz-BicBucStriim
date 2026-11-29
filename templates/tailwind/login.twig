@@ -8,6 +8,9 @@
         <div class="max-w-md w-full space-y-8">
             {% include "flash_messages.twig" %}
             <form action="{{page.rot}}/login/" method="post" class="mt-8 space-y-6">
+                {% if redirect %}
+                    <input type="hidden" name="redirect" value="{{ redirect }}">
+                {% endif %}
                 <div class="rounded-md shadow-sm -space-y-px">
                     <fieldset>
                         <label for="username" class="sr-only">{{page.glob.l10n.admin_username}}</label>

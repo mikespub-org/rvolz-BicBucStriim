@@ -11,6 +11,9 @@
 	</header>
 	{% include "flash_messages.twig" %}
 	<form action="{{page.rot}}/login/" method="post" id="loginform" data-proot="{{page.rot}}">
+		{% if redirect %}
+			<input type="hidden" name="redirect" value="{{ redirect }}">
+		{% endif %}
 		<fieldset data-role="fieldcontain">
 			<label for="username">{{page.glob.l10n.admin_username}}</label>
 			<input type="text" name="username" id="username" value="{{username}}" autofocus required/>

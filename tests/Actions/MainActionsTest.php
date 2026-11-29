@@ -258,11 +258,59 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
         $this->assertSame($response, $action->performLogin());
     }
 
-    private function makeLoginAction(bool $authenticated): array
+    public function testPerformLoginRedirectsToTargetAfterSuccessfulAuthentication(): void
+    {
+        [$action, $authService, $auth, $responder, $response] = $this->makeLoginAction(true, '/titles/7/');
+        $authService->expects($this->once())
+            ->method('login')
+            ->with($auth, ['username' => 'admin', 'password' => 'secret']);
+        $action->expects($this->never())->method('render');
+        $responder->expects($this->once())
+            ->method('redirect')
+            ->with('/bbs/titles/7/');
+
+        $this->assertSame($response, $action->performLogin());
+    }
+
+    public function testPerformLoginIgnoresUnsafeRedirectTarget(): void
+    {
+        [$action, $authService, $auth, $responder, $response] = $this->makeLoginAction(true, 'https://evil.example/phish');
+        $authService->expects($this->once())
+            ->method('login')
+            ->with($auth, ['username' => 'admin', 'password' => 'secret']);
+        $action->expects($this->never())->method('render');
+        $responder->expects($this->once())
+            ->method('redirect')
+            ->with('/bbs/');
+
+        $this->assertSame($response, $action->performLogin());
+    }
+
+    public function testPerformLoginPreservesRedirectWhenAuthenticationFails(): void
+    {
+        [$action, $authService, $auth, $responder, $response] = $this->makeLoginAction(false, '/titles/7/');
+        $authService->expects($this->once())
+            ->method('login')
+            ->with($auth, ['username' => 'admin', 'password' => 'secret'])
+            ->willThrowException(new Exception('Invalid credentials'));
+        $responder->expects($this->never())->method('redirect');
+        $action->expects($this->once())
+            ->method('render')
+            ->with('login.twig', ['page' => ['page' => 'login'], 'redirect' => '/titles/7/'])
+            ->willReturn($response);
+
+        $this->assertSame($response, $action->performLogin());
+    }
+
+    private function makeLoginAction(bool $authenticated, ?string $redirect = null): array
     {
         $auth = TestHelper::getAuth(RequestUtil::getServerRequest());
+        $postData = ['username' => 'admin', 'password' => 'secret'];
+        if ($redirect !== null) {
+            $postData['redirect'] = $redirect;
+        }
         $requester = $this->createStub(RequestUtil::class);
-        $requester->method('post')->willReturn(['username' => 'admin', 'password' => 'secret']);
+        $requester->method('post')->willReturn($postData);
         $requester->method('getAuth')->willReturn($auth);
         $requester->method('isAuthenticated')->willReturn($authenticated);
         $requester->method('getUserName')->willReturn('admin');
@@ -336,6 +384,27 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
         $response = $action->kindle('7', 'book.epub');
 
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertStringContainsString('<title>BicBucStriim :: Login</title>', (string) $response->getBody());
+        $body = (string) $response->getBody();
+        $this->assertStringContainsString('<title>BicBucStriim :: Login</title>', $body);
+        $this->assertStringContainsString('<input type="hidden" name="redirect" value="/titles/7/">', $body);
+    }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    public function testMainBookShowsLoginPageWithTitleRedirectWhenDownloadsRequireLogin(): void
+    {
+        $app = TestHelper::getAppWithContainer();
+        $settings = $app->getContainer()->get(Settings::class);
+        $settings->must_login = 2;
+        $app->getContainer()->set(Settings::class, $settings);
+
+        $action = new MainActions($app->getContainer());
+        $request = RequestUtil::getServerRequest('GET', '/titles/7/file/book.epub');
+        $action->initialize($request, null);
+        $response = $action->book('7', 'book.epub');
+
+        $this->assertSame(200, $response->getStatusCode());
+        $body = (string) $response->getBody();
+        $this->assertStringContainsString('<title>BicBucStriim :: Login</title>', $body);
+        $this->assertStringContainsString('<input type="hidden" name="redirect" value="/titles/7/">', $body);
     }
 }

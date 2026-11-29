@@ -88,17 +88,51 @@ class MainActions extends DefaultActions
     }
 
     /**
-     * Show login page
+     * Validate a relative internal redirect path to prevent open redirects.
+     * @param ?string $redirect
+     * @return ?string
+     */
+    protected function validateRedirect(?string $redirect): ?string
+    {
+        if (empty($redirect)) {
+            return null;
+        }
+        if (!str_starts_with($redirect, '/') || str_starts_with($redirect, '//') || str_contains($redirect, '://')) {
+            return null;
+        }
+        if (str_contains($redirect, "\n") || str_contains($redirect, "\r")) {
+            return null;
+        }
+        return $redirect;
+    }
+
+    /**
+     * Render the login page, preserving an optional validated redirect target.
+     * @param ?string $redirect
      * @return Response
      */
-    public function showLogin()
+    protected function renderLogin(?string $redirect = null): Response
     {
+        $data = ['page' => $this->buildPage('login')];
+        if ($redirect !== null) {
+            $data['redirect'] = $redirect;
+        }
+        return $this->render('login.twig', $data);
+    }
+
+    /**
+     * Show login page
+     * @param ?string $redirect
+     * @return Response
+     */
+    public function showLogin(?string $redirect = null)
+    {
+        $redirect = $this->validateRedirect($redirect ?? $this->requester->get('redirect'));
         if ($this->requester->isAuthenticated()) {
             $this->log()->info('user is already logged in : ' . $this->requester->getUserName());
-            return $this->responder->redirect($this->requester->getBasePath() . '/');
+            return $this->responder->redirect($this->requester->getBasePath() . ($redirect ?? '/'));
         } else {
-            return $this->render('login.twig', [
-                'page' => $this->buildPage('login')]);
+            return $this->renderLogin($redirect);
         }
     }
 
@@ -110,12 +144,12 @@ class MainActions extends DefaultActions
     {
         $login_data = $this->requester->post();
         $this->log()->debug('login: ' . var_export($login_data, true));
+        $redirect = $this->validateRedirect($login_data['redirect'] ?? null);
         if (isset($login_data['username']) && isset($login_data['password'])) {
             $uname = $login_data['username'];
             $upw = $login_data['password'];
             if (empty($uname) || empty($upw)) {
-                return $this->render('login.twig', [
-                    'page' => $this->buildPage('login')]);
+                return $this->renderLogin($redirect);
             } else {
                 try {
                     $authService = $this->getAuthService();
@@ -124,18 +158,16 @@ class MainActions extends DefaultActions
                     $this->log()->debug('login success: ' . $success);
                     if ($this->requester->isAuthenticated()) {
                         $this->log()->info('logged in user : ' . $this->requester->getUserName());
-                        return $this->responder->redirect($this->requester->getBasePath() . '/');
+                        return $this->responder->redirect($this->requester->getBasePath() . ($redirect ?? '/'));
                     }
                 } catch (Exception $e) {
                     $this->log()->error('error logging in user : ' . $e->getMessage());
                 }
                 $this->log()->error('error logging in user : ' . $login_data['username']);
-                return $this->render('login.twig', [
-                    'page' => $this->buildPage('login')]);
+                return $this->renderLogin($redirect);
             }
         } else {
-            return $this->render('login.twig', [
-                'page' => $this->buildPage('login')]);
+            return $this->renderLogin($redirect);
         }
     }
 
@@ -436,7 +468,8 @@ class MainActions extends DefaultActions
         $settings = $this->settings();
         if ($settings->must_login == 2 && !$this->requester->isAuthenticated()) {
             // for web clients using form authentication
-            return $this->showLogin();
+            $redirect = is_numeric($id) ? '/titles/' . $id . '/' : null;
+            return $this->showLogin($redirect);
         }
 
         // parameter checking
@@ -532,7 +565,8 @@ class MainActions extends DefaultActions
         $settings = $this->settings();
         if ($settings->must_login == 2 && !$this->requester->isAuthenticated()) {
             // for web clients using form authentication
-            return $this->showLogin();
+            $redirect = is_numeric($id) ? '/titles/' . $id . '/' : null;
+            return $this->showLogin($redirect);
         }
 
         // parameter checking
