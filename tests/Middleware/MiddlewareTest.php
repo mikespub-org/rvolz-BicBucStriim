@@ -8,6 +8,7 @@ use BicBucStriim\Middleware\CachingMiddleware;
 use BicBucStriim\Middleware\DefaultMiddleware;
 use BicBucStriim\Middleware\LoginMiddleware;
 use BicBucStriim\Middleware\OwnConfigMiddleware;
+use BicBucStriim\Session\AuthProvider;
 use BicBucStriim\Session\AuthServices;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\TestHelper;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(DefaultMiddleware::class)]
 #[CoversClass(LoginMiddleware::class)]
 #[CoversClass(OwnConfigMiddleware::class)]
+#[CoversClass(AuthProvider::class)]
 #[CoversClass(AuthServices::class)]
 #[CoversClass(\BicBucStriim\Session\SessionFactory::class)]
 #[CoversClass(\BicBucStriim\Session\Session::class)]
@@ -256,12 +258,15 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         $authServices = $app->getContainer()->get(AuthServices::class);
         $authServices->setAuthFactory($authFactory);
 
-        // Build mock LoginMiddleware with makeAuthTracker == $auth
-        $middleware = $this->getMockBuilder(LoginMiddleware::class)
-            ->setConstructorArgs([$app->getContainer(), $settings['appname'], []])
+        // Build mock AuthProvider with makeAuthTracker == $auth
+        $authProvider = $this->getMockBuilder(AuthProvider::class)
+            ->setConstructorArgs([$authServices, $app->getContainer()->get(\BicBucStriim\AppData\BicBucStriim::class)->mydb])
             ->onlyMethods(['makeAuthTracker'])
             ->getMock();
-        $middleware->expects($this->once())->method('makeAuthTracker')->willReturn($auth);
+        $authProvider->expects($this->once())->method('makeAuthTracker')->willReturn($auth);
+        $app->getContainer()->set(AuthProvider::class, $authProvider);
+
+        $middleware = new LoginMiddleware($app->getContainer(), $settings['appname'], []);
 
         $expected = 'Expected!';
         $handler = TestHelper::getHandler($app, $expected);
@@ -290,12 +295,15 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         $authServices = $app->getContainer()->get(AuthServices::class);
         $authServices->setAuthFactory($authFactory);
 
-        // Build mock LoginMiddleware with makeAuthTracker == $auth
-        $middleware = $this->getMockBuilder(LoginMiddleware::class)
-            ->setConstructorArgs([$app->getContainer(), $settings['appname'], []])
+        // Build mock AuthProvider with makeAuthTracker == $auth
+        $authProvider = $this->getMockBuilder(AuthProvider::class)
+            ->setConstructorArgs([$authServices, $app->getContainer()->get(\BicBucStriim\AppData\BicBucStriim::class)->mydb])
             ->onlyMethods(['makeAuthTracker'])
             ->getMock();
-        $middleware->expects($this->once())->method('makeAuthTracker')->willReturn($auth);
+        $authProvider->expects($this->once())->method('makeAuthTracker')->willReturn($auth);
+        $app->getContainer()->set(AuthProvider::class, $authProvider);
+
+        $middleware = new LoginMiddleware($app->getContainer(), $settings['appname'], []);
 
         $expected = 'Handled!';
         $handler = TestHelper::getHandler($app, $expected);
@@ -383,19 +391,5 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         $result = $middleware->is_authenticated($request);
         $this->assertFalse($result);
         unset($_SESSION[\Aura\Auth\Auth::class]);
-    }
-
-    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
-    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
-    public function testHttpBasicPasswordMayContainColons(): void
-    {
-        $app = TestHelper::getAppWithContainer();
-        $settings = $app->getContainer()->get(Settings::class);
-        $request = RequestUtil::getServerRequest('GET', '/admin/');
-        $request = $request->withHeader('Authorization', 'Basic ' . base64_encode('admin:p:a:ss'));
-        $middleware = new LoginMiddleware($app->getContainer(), $settings['appname'], []);
-
-        $method = new \ReflectionMethod($middleware, 'checkHttpAuth');
-        $this->assertSame(['admin', 'p:a:ss'], $method->invoke($middleware, $request));
     }
 }

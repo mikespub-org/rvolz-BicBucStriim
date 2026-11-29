@@ -11,7 +11,7 @@
 
 namespace BicBucStriim\Middleware;
 
-use BicBucStriim\Session\Session;
+use BicBucStriim\Session\AuthProvider;
 use BicBucStriim\Utilities\InputUtil;
 use BicBucStriim\Utilities\L10n;
 use BicBucStriim\Utilities\ResponseUtil;
@@ -249,6 +249,16 @@ class LoginMiddleware extends DefaultMiddleware
     }
 
     /**
+     * Get the authentication provider for the current request.
+     * @return AuthProvider
+     */
+    protected function getAuthProvider(): AuthProvider
+    {
+        return $this->container(AuthProvider::class)
+            ?? new AuthProvider($this->getAuthService(), $this->bbs()->mydb, $this->log());
+    }
+
+    /**
      * Check if the request is authenticated by a user. A request must either contain session data from
      * a previous login or contain a HTTP Basic authentication info, which is then used to
      * perform a login against the users table in the database.
@@ -257,127 +267,9 @@ class LoginMiddleware extends DefaultMiddleware
      */
     public function is_authenticated(Request $request)
     {
-        // pre-authenticated request e.g. for AdminActionsTest
-        if ($this->requester->getAuth()?->isValid()) {
-            return true;
-        }
-        $session = $this->makeSession($request, $this->requester->getBasePath());
-        $authTracker = $this->makeAuthTracker($request, $session, $this->bbs()->mydb);
-        // @internal this sets 'auth' attribute on $this->request
-        $this->requester->setAuth($authTracker);
-        try {
-            $authService = $this->getAuthService();
-            $authService->resume($authTracker);
-            // @internal this sets 'session' attribute on $this->request
-            $this->requester->setSession($session);
-        } catch (\ErrorException $e) {
-            $this->log()->warning('login error: bad cookie data ' . var_export($e::class, true));
-        }
-        $this->log()->debug("after resume: " . $authTracker->getStatus());
-        if ($authTracker->isValid()) {
-            // already logged in -- check for bad cookie contents
-            $ud = $authTracker->getUserData();
-            if (is_array($ud) && array_key_exists('role', $ud) && array_key_exists('id', $ud)) {
-                // contents seems ok
-                return true;
-            }
-            $this->log()->warning("bad cookie contents: killing session");
-            // bad cookie contents, kill it
-            $session->destroy();
-            return false;
-        }
-        // not logged in - check for login info
-        $authArray = $this->checkPhpAuth($request);
-        $authArray ??= $this->checkHttpAuth($request);
-        $this->log()->debug('login auth: ' . var_export($authArray, true));
-        // if auth info found check the database
-        if (is_null($authArray)) {
-            return false;
-        }
-        try {
-            $authService = $this->getAuthService();
-            $authService->login($authTracker, [
-                'username' => $authArray[0],
-                'password' => $authArray[1]]);
-            $this->log()->debug('login status: ' . var_export($authTracker->getStatus(), true));
-        } catch (\Aura\Auth\Exception $e) {
-            $this->log()->debug('login error: ' . var_export($e::class, true));
-        }
-        return $authTracker->isValid();
-    }
-
-    /**
-     * Get session manager for current request
-     * @param Request $request HTTP request
-     * @param string $basePath
-     * @return Session
-     */
-    protected function makeSession($request, $basePath = '')
-    {
-        $sessionFactory = new \BicBucStriim\Session\SessionFactory();
-        $session = $sessionFactory->newInstance($request->getCookieParams());
-        // this can only happen once - see https://github.com/auraphp/Aura.Session/pull/80
-        $session->setCookieParams(['path' => $basePath . '/']);
-        return $session;
-    }
-
-    /**
-     * Get authentication tracker for current request and session manager
-     * @param Request $request HTTP request
-     * @param Session $session
-     * @param \PDO $pdo
-     * @return \Aura\Auth\Auth
-     */
-    protected function makeAuthTracker($request, $session, $pdo)
-    {
-        $authFactory = new \Aura\Auth\AuthFactory($request->getCookieParams(), $session);
-        $hash = new \Aura\Auth\Verifier\PasswordVerifier(PASSWORD_BCRYPT);
-        $cols = ['username', 'password', 'id', 'email', 'role', 'languages', 'tags'];
-        $pdoAdapter = $authFactory->newPdoAdapter($pdo, $hash, $cols, 'user');
-        // Set auth factory and adapter for auth services
-        $authService = $this->getAuthService();
-        $authService->setAuthFactory($authFactory);
-        $authService->setAdapter($pdoAdapter);
-        return $authFactory->newInstance();
-    }
-
-    /**
-     * Look for PHP authentication headers
-     * @param Request $request HTTP request
-     * @return ?array with username and pasword, or null
-     */
-    protected function checkPhpAuth($request)
-    {
-        $authUser = $request->getHeaderLine('PHP_AUTH_USER');
-        $authPass = $request->getHeaderLine('PHP_AUTH_PW');
-        if (!empty($authUser) && !empty($authPass)) {
-            return [$authUser, $authPass];
-        } else {
-            return null;
-        }
-    }
-
-    /**
-     * Look for a HTTP Authorization header and decode it
-     * @param Request $request HTTP request
-     * @return ?array with username and pasword, or null
-     */
-    protected function checkHttpAuth($request)
-    {
-        $b64auth = $request->getHeaderLine('Authorization');
-        if (!empty($b64auth)) {
-            $auth_array1 = preg_split('/ /', $b64auth);
-            if (empty($auth_array1) || strcasecmp('Basic', $auth_array1[0]) != 0) {
-                return null;
-            }
-            if (sizeof($auth_array1) != 2 || empty($auth_array1[1])) {
-                return null;
-            }
-            $auth = base64_decode($auth_array1[1]);
-            return preg_split('/:/', $auth, 2);
-        } else {
-            return null;
-        }
+        $request = $this->getAuthProvider()->authenticate($request, $this->requester->getBasePath());
+        $this->requester->value($request);
+        return $this->requester->isAuthenticated();
     }
 
     /**
