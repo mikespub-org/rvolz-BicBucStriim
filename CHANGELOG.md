@@ -5,7 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [4.x.x] - 20xx-xx-xx
+### Added
+- Add login required for download option (`must_login == 2`) to protect book downloads and Kindle delivery
+- Add optional Twig template cache directory configuration
+- Split off `AuthProvider` and add `getLoginPolicy()` in Actions for cleaner login rule handling
 ### Changed
+- Use LoginMiddleware in custom App, Symfony and Laravel frameworks
+- Re-sync `darksoha` theme templates with the default templates
+- Use `LinkGenerator` and `bbs_thumb()` across templates and OPDS feeds
+- Allow colons (`:`) in user passwords for HTTP Basic authentication
+- Update Slim and Symfony dependencies in `composer.json`
+### Removed
+- Remove legacy download password protection (config, templates, and translations)
 
 ## [4.3.1] - 2026-11-26 Use Twig functions for file links
 ### Added
