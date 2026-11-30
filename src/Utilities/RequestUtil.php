@@ -24,6 +24,18 @@ class RequestUtil
      */
     public const BASE_PATH = '__basePath__';
 
+    /**
+     * Neutral request attribute key for the matched route (RouteEntry or
+     * [name, callable] array) set by non-Slim framework adapters.
+     */
+    public const BBS_ROUTE = '_bbs_route';
+
+    /**
+     * Slim's RouteContext::ROUTE attribute key, kept as a string constant so
+     * RequestUtil does not need to import Slim.
+     */
+    public const SLIM_ROUTE = '__route__';
+
     /** @var Request */
     protected $request;
     /** @var ?Settings */
@@ -272,6 +284,29 @@ class RequestUtil
             $resource = explode('?', $resource)[0];
         }
         return $resource;
+    }
+
+    /**
+     * Return the matched route's [name, callable] from either the neutral
+     * _bbs_route attribute (RouteEntry or array) or Slim's __route__ object.
+     *
+     * @return array{0: ?string, 1: mixed}
+     */
+    public function getRouteInfo(): array
+    {
+        $route = $this->request->getAttribute(self::BBS_ROUTE);
+        if ($route instanceof RouteEntry) {
+            return [$route->name, $route->callable];
+        }
+        // @todo check use of array format here
+        if (is_array($route)) {
+            return [$route['name'] ?? $route[0] ?? null, $route['callable'] ?? $route[1] ?? null];
+        }
+        $slimRoute = $this->request->getAttribute(self::SLIM_ROUTE);
+        if (is_object($slimRoute) && method_exists($slimRoute, 'getName') && method_exists($slimRoute, 'getCallable')) {
+            return [$slimRoute->getName(), $slimRoute->getCallable()];
+        }
+        return [null, null];
     }
 
     /**

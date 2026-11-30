@@ -17,6 +17,7 @@ use Marsender\EPubLoader\Models\AuthorInfo;
 use Marsender\EPubLoader\Models\BookInfo;
 use Marsender\EPubLoader\Models\SeriesInfo;
 use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 
 /*********************************************************************
  * Extra actions
@@ -25,6 +26,14 @@ class ExtraActions extends DefaultActions
 {
     public const PREFIX = '/extra';
     public const ROLES = ['admin'];
+
+    /**
+     * Extra routes always require authentication.
+     */
+    public static function getLoginPolicy(?string $routeName, int $mustLogin, ?Request $request = null): string
+    {
+        return self::LOGIN_REDIRECT;
+    }
 
     /**
      * Get routes for extra actions

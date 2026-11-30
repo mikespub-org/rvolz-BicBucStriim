@@ -19,6 +19,7 @@ use BicBucStriim\Utilities\MetadataEpub;
 use BicBucStriim\Framework\RoleGuard;
 use Michelf\MarkdownExtra;
 use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 use Exception;
 use Throwable;
 
@@ -28,6 +29,42 @@ use Throwable;
 class MainActions extends DefaultActions
 {
     public const PREFIX = null;
+
+    /**
+     * Login policy for main routes, consolidating cover/thumbnail exemptions,
+     * login/logout, author/series auth initialization, must_login == 2 file
+     * routes, and OPDS book access.
+     */
+    public static function getLoginPolicy(?string $routeName, int $mustLogin, ?Request $request = null): string
+    {
+        // Some OPDS clients like Aldiko don't send auth info for image resources
+        if (in_array($routeName, ['main-cover-v1', 'main-thumbnail-v1', 'main-cover-v2', 'main-thumbnail-v2'], true)) {
+            return self::LOGIN_ALLOW;
+        }
+        if (in_array($routeName, ['main-login', 'main-login-post'], true)) {
+            return self::LOGIN_INIT;
+        }
+        if ($mustLogin == 1) {
+            return parent::getLoginPolicy($routeName, $mustLogin, $request);
+        }
+        if ($routeName === 'main-access') {
+            return self::LOGIN_BASIC;
+        }
+        if (in_array($routeName, [
+            'main-logout',
+            'main-author-v1',
+            'main-author-v2',
+            'main-author-note',
+            'main-serie-v1',
+            'main-serie-v2',
+        ], true)) {
+            return self::LOGIN_INIT;
+        }
+        if ($mustLogin == 2 && in_array($routeName, ['main-book', 'main-kindle', 'main-book-v2'], true)) {
+            return self::LOGIN_INIT;
+        }
+        return parent::getLoginPolicy($routeName, $mustLogin, $request);
+    }
 
     /**
      * Get routes for main actions

@@ -13,6 +13,7 @@ namespace BicBucStriim\Actions;
 
 use BicBucStriim\Utilities\OpdsGenerator;
 use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 
 /*********************************************************************
  * OPDS Catalog actions
@@ -20,6 +21,17 @@ use Psr\Http\Message\ResponseInterface as Response;
 class OpdsActions extends DefaultActions
 {
     public const PREFIX = '/opds';
+
+    /**
+     * OPDS routes require HTTP Basic authentication when must_login == 1.
+     */
+    public static function getLoginPolicy(?string $routeName, int $mustLogin, ?Request $request = null): string
+    {
+        if ($mustLogin == 1) {
+            return self::LOGIN_BASIC;
+        }
+        return self::LOGIN_ALLOW;
+    }
 
     /**
      * Get routes for OPDS actions

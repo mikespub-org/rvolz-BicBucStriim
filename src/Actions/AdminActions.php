@@ -18,6 +18,7 @@ use BicBucStriim\Calibre\Tag;
 use BicBucStriim\Utilities\InputUtil;
 use BicBucStriim\Utilities\Mailer;
 use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 use Exception;
 
 /*********************************************************************
@@ -27,6 +28,14 @@ class AdminActions extends DefaultActions
 {
     public const PREFIX = '/admin';
     public const ROLES = ['admin'];
+
+    /**
+     * Admin routes always require authentication.
+     */
+    public static function getLoginPolicy(?string $routeName, int $mustLogin, ?Request $request = null): string
+    {
+        return self::LOGIN_REDIRECT;
+    }
 
     /**
      * Get routes for admin actions

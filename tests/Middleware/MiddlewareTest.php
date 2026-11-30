@@ -1,5 +1,8 @@
 <?php
 
+use BicBucStriim\Actions\AdminActions;
+use BicBucStriim\Actions\MainActions;
+use BicBucStriim\Actions\OpdsActions;
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Middleware\BasePathDetector;
 use BicBucStriim\Middleware\BasePathMiddleware;
@@ -11,8 +14,10 @@ use BicBucStriim\Middleware\OwnConfigMiddleware;
 use BicBucStriim\Session\AuthProvider;
 use BicBucStriim\Session\AuthServices;
 use BicBucStriim\Utilities\RequestUtil;
+use BicBucStriim\Utilities\RouteEntry;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
  * @todo test with/without login required + caching
@@ -33,6 +38,44 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
     public static function setUpBeforeClass(): void
     {
         ini_set('session.gc_maxlifetime', 3600);
+    }
+
+    /**
+     * Attach a neutral _bbs_route attribute so LoginMiddleware can query the
+     * target Action class's getLoginPolicy() without running a router.
+     *
+     * @param array{0: class-string, 1: string} $callable
+     */
+    private function withMockRoute(Request $request, string $routeName, array $callable): Request
+    {
+        $route = new RouteEntry($routeName, 'GET', '/', $callable);
+        return $request->withAttribute(RequestUtil::BBS_ROUTE, $route);
+    }
+
+    /**
+     * Map legacy data-provider case names from getExpectedRoutes() to the
+     * actual route name and [ActionClass, method] callable.
+     *
+     * @return array{0: string, 1: array{0: class-string, 1: string}}
+     */
+    private function getRouteInfoForCase(string $caseName): array
+    {
+        return match ($caseName) {
+            'show_login' => ['main-login', [MainActions::class, 'showLogin']],
+            'perform_login' => ['main-login-post', [MainActions::class, 'performLogin']],
+            'logout' => ['main-logout', [MainActions::class, 'logout']],
+            'title' => ['main-title', [MainActions::class, 'title']],
+            'cover' => ['main-cover-v1', [MainActions::class, 'cover']],
+            'book' => ['main-book', [MainActions::class, 'book']],
+            'kindle' => ['main-kindle', [MainActions::class, 'kindle']],
+            'thumbnail' => ['main-thumbnail-v1', [MainActions::class, 'thumbnail']],
+            'cover2' => ['main-cover-v2', [MainActions::class, 'cover']],
+            'thumbnail2' => ['main-thumbnail-v2', [MainActions::class, 'thumbnail']],
+            'book2' => ['main-book-v2', [MainActions::class, 'book_v2']],
+            'admin' => ['admin-home', [AdminActions::class, 'admin']],
+            'opds' => ['opds-home', [OpdsActions::class, 'opdsRoot']],
+            default => [$caseName, [MainActions::class, 'main']],
+        };
     }
 
     public static function getExpectedRoutes()
@@ -155,6 +198,8 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
                 $pattern = str_replace('{' . $name . '}', (string) $value, $pattern);
             }
             $request = RequestUtil::getServerRequest('GET', $pattern);
+            [$routeName, $callable] = $this->getRouteInfoForCase((string) $this->dataName());
+            $request = $this->withMockRoute($request, $routeName, $callable);
             // Expect the handler to process if authorized
             if (is_string($output)) {
                 $expected = $output;
@@ -208,6 +253,8 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
                 $pattern = str_replace('{' . $name . '}', (string) $value, $pattern);
             }
             $request = RequestUtil::getServerRequest('GET', $pattern);
+            [$routeName, $callable] = $this->getRouteInfoForCase((string) $this->dataName());
+            $request = $this->withMockRoute($request, $routeName, $callable);
             // Expect the handler to process when authorized
             if (is_string($output)) {
                 $expected = $output;
@@ -246,6 +293,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         $app->getContainer()->set(Settings::class, $settings);
 
         $request = RequestUtil::getServerRequest('GET', '/admin/');
+        $request = $this->withMockRoute($request, 'admin-home', [AdminActions::class, 'admin']);
         // Make sure userData is considered "valid"
         $userData = [
             'id' => 1,
@@ -284,6 +332,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         $app->getContainer()->set(Settings::class, $settings);
 
         $request = RequestUtil::getServerRequest('GET', '/admin/');
+        $request = $this->withMockRoute($request, 'admin-home', [AdminActions::class, 'admin']);
         // Make sure userData is considered "invalid" = missing id and role
         $userData = [
             'invalid' => true,

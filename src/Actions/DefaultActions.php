@@ -39,6 +39,11 @@ class DefaultActions implements \BicBucStriim\Traits\AppInterface
      */
     public const ROLES = [];
 
+    public const LOGIN_ALLOW = 'allow';
+    public const LOGIN_INIT = 'init';
+    public const LOGIN_REDIRECT = 'redirect';
+    public const LOGIN_BASIC = 'basic';
+
     /** @var RequestUtil|null */
     protected $requester = null;
     /** @var ResponseUtil|null */
@@ -61,6 +66,29 @@ class DefaultActions implements \BicBucStriim\Traits\AppInterface
     public static function usesGroupGatekeeper(): bool
     {
         return in_array('admin', static::ROLES, true);
+    }
+
+    /**
+     * Determine the login policy for a route of this action class.
+     *
+     * Returns one of the LOGIN_* constants telling LoginMiddleware how to
+     * handle authentication for the matched route and current must_login
+     * setting.
+     *
+     * @param ?string $routeName
+     * @param int $mustLogin
+     * @param ?Request $request
+     * @return string
+     */
+    public static function getLoginPolicy(?string $routeName, int $mustLogin, ?Request $request = null): string
+    {
+        if ($mustLogin == 1) {
+            if ($request !== null && $request->getMethod() !== 'GET' && $request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest') {
+                return self::LOGIN_BASIC;
+            }
+            return self::LOGIN_REDIRECT;
+        }
+        return self::LOGIN_ALLOW;
     }
 
     /**

@@ -13,6 +13,7 @@ namespace BicBucStriim\Actions;
 
 use Michelf\MarkdownExtra;
 use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 use Exception;
 
 /*********************************************************************
@@ -22,6 +23,18 @@ class MetadataActions extends DefaultActions
 {
     public const PREFIX = '/metadata';
     public const ROLES = ['admin'];
+
+    /**
+     * Metadata routes initialize auth when must_login != 1 (so edit checks work),
+     * and require auth when must_login == 1.
+     */
+    public static function getLoginPolicy(?string $routeName, int $mustLogin, ?Request $request = null): string
+    {
+        if ($mustLogin == 1) {
+            return parent::getLoginPolicy($routeName, $mustLogin, $request);
+        }
+        return self::LOGIN_INIT;
+    }
 
     /**
      * Get routes for metadata actions
