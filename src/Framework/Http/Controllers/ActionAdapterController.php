@@ -5,6 +5,7 @@ namespace BicBucStriim\Framework\Http\Controllers;
 use BicBucStriim\Actions\ActionResolver;
 use BicBucStriim\Framework\MiddlewareDispatcher;
 use BicBucStriim\Framework\MiddlewareResolver;
+use BicBucStriim\Utilities\RequestUtil;
 use Illuminate\Http\Request as LaravelRequest;
 use Illuminate\Http\Response as LaravelResponse;
 use Psr\Http\Message\ResponseInterface as PsrResponse;
@@ -32,8 +33,10 @@ class ActionAdapterController extends Controller
         $route = $request->route();
         $actionCallable = $route->defaults['_bbs_callable'];
 
-        // 2. Convert the Laravel Request to a PSR-7 Request.
-        $psrRequest = $psrFactory->createRequest($request);
+        // 2. Convert the Laravel Request to a PSR-7 Request and attach route info
+        // for LoginMiddleware::authBeforeDispatch() -> RequestUtil::getRouteInfo().
+        $psrRequest = $psrFactory->createRequest($request)
+            ->withAttribute(RequestUtil::BBS_ROUTE, [$route->getName(), $actionCallable]);
 
         // 3. Resolve the route's PSR-15 middleware (group gatekeeper flag +
         // route-level entries, carried as route defaults).
@@ -60,7 +63,7 @@ class ActionAdapterController extends Controller
     {
         $gated = !empty($route->defaults['_bbs_gated']);
         $routeMiddleware = $route->defaults['_bbs_middleware'] ?? [];
-        return $middlewareResolver->resolveForRoute($gated, $routeMiddleware);
+        return $middlewareResolver->resolveForRoute($gated, $routeMiddleware, true);
     }
 
     /**

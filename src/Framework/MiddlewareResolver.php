@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BicBucStriim\Framework;
 
+use BicBucStriim\Middleware\LoginMiddleware;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -63,7 +64,7 @@ class MiddlewareResolver
 
     /**
      * Resolve a route's middleware entries, prepending the group admin guard
-     * for gated routes.
+     * for gated routes, and optionally prepending LoginMiddleware first.
      *
      * This is the single, framework-agnostic spelling of the gated+route
      * middleware policy shared by the custom App, Symfony and Laravel
@@ -71,16 +72,40 @@ class MiddlewareResolver
      * before resolution (so container-provided guards still win via
      * resolve()), and duplicate guards are collapsed to a single instance.
      *
+     * When $withLogin is true and a container is available, LoginMiddleware::class
+     * is prepended before RoleGuard. The container must already define a factory
+     * for LoginMiddleware (see config/container.php and ActionServiceProvider);
+     * the resolver relies entirely on the container — no special-casing here.
+     *
      * @param array<int, string|object> $middleware route-level entries
+     * @param bool $withLogin prepend LoginMiddleware when a container is available
      * @return array<int, MiddlewareInterface>
      */
-    public function resolveForRoute(bool $gated, array $middleware): array
+    public function resolveForRoute(bool $gated, array $middleware, bool $withLogin = false): array
     {
         $entries = array_values($middleware);
         if ($gated && !RoleGuard::hasGuard($entries)) {
             array_unshift($entries, RoleGuard::class);
         }
+        if ($withLogin && $this->container !== null && !$this->hasLoginMiddleware($entries)) {
+            array_unshift($entries, LoginMiddleware::class);
+        }
         return $this->resolve($entries);
+    }
+
+    /**
+     * Check whether the entries already include a LoginMiddleware class or instance.
+     *
+     * @param array<int, string|object> $entries
+     */
+    private function hasLoginMiddleware(array $entries): bool
+    {
+        foreach ($entries as $entry) {
+            if ($entry instanceof LoginMiddleware || $entry === LoginMiddleware::class || (is_string($entry) && is_subclass_of($entry, LoginMiddleware::class))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -96,6 +121,9 @@ class MiddlewareResolver
         }
 
         // A class-string: try the container first (optional dependency injection).
+        // This covers LoginMiddleware too — the container factory supplies $realm
+        // and $statics (see config/container.php and ActionServiceProvider), so
+        // PHP-DI will not attempt reflection-based auto-wiring on those params.
         $class = $entry;
         if ($this->container !== null && $this->container->has($class)) {
             $instance = $this->container->get($class);

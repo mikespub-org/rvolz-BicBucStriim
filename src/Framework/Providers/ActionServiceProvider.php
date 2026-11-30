@@ -10,6 +10,7 @@ use BicBucStriim\Framework\LaravelRenderer;
 use BicBucStriim\Framework\MiddlewareResolver;
 use BicBucStriim\Framework\RendererInterface;
 use BicBucStriim\Framework\Http\Controllers\ActionAdapterController;
+use BicBucStriim\Middleware\LoginMiddleware;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -88,6 +89,13 @@ class ActionServiceProvider extends ServiceProvider
             $options = [];
 
             return new TwigEnvironment($loader, $options);
+        });
+
+        // LoginMiddleware is registered here so MiddlewareResolver can resolve it too
+        $this->app->singleton(LoginMiddleware::class, function ($app) {
+            $settings = $app->bound(Settings::class) ? $app->make(Settings::class) : null;
+            $realm = $settings['appname'] ?? 'BicBucStriim';
+            return new LoginMiddleware($app, $realm, ['js', 'img', 'style']);
         });
 
         // Bind our RendererInterface to the LaravelRenderer implementation.

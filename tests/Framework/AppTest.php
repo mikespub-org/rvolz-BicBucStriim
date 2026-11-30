@@ -50,6 +50,7 @@ class AppTest extends TestCase
             'sep' => ' - ',
             'version' => 'TEST',
             'must_login' => 0,
+            'appname' => 'BicBucStriim',
         ]);
         $calibre = new Calibre($this->testDbPath . '/metadata.db');
 

@@ -51,6 +51,7 @@ class ActionRouteLoader extends Loader
             // controller in the appropriate PSR-15 middleware before it runs.
             $defaults = [
                 '_controller' => $controller,
+                '_bbs_callable' => $route->callable,
                 '_bbs_middleware' => $route->middleware,
                 '_bbs_gated' => $route->gated,
             ];

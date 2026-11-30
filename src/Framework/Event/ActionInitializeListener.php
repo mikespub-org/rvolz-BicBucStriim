@@ -7,6 +7,7 @@ namespace BicBucStriim\Framework\Event;
 use BicBucStriim\Actions\DefaultActions;
 use BicBucStriim\Framework\MiddlewareDispatcher;
 use BicBucStriim\Framework\MiddlewareResolver;
+use BicBucStriim\Utilities\RequestUtil;
 use Symfony\Bridge\PsrHttpMessage\HttpFoundationFactoryInterface;
 use Symfony\Bridge\PsrHttpMessage\PsrHttpFactoryInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -73,7 +74,7 @@ class ActionInitializeListener
     {
         $gated = $request->attributes->getBoolean('_bbs_gated');
         $routeMiddleware = $request->attributes->get('_bbs_middleware', []);
-        return $this->middlewareResolver->resolveForRoute($gated, $routeMiddleware);
+        return $this->middlewareResolver->resolveForRoute($gated, $routeMiddleware, true);
     }
 
     /**
@@ -85,7 +86,13 @@ class ActionInitializeListener
      */
     private function runInPipeline(ControllerEvent $event, array $middleware, RequestHandlerInterface $handler): void
     {
-        $psrRequest = $this->psrHttpFactory->createRequest($event->getRequest());
+        $request = $event->getRequest();
+        $psrRequest = $this->psrHttpFactory->createRequest($request);
+        $routeName = $request->attributes->get('_route');
+        $callable = $request->attributes->get('_bbs_callable');
+        if ($routeName !== null || $callable !== null) {
+            $psrRequest = $psrRequest->withAttribute(RequestUtil::BBS_ROUTE, [$routeName, $callable]);
+        }
         $psrResponse = new MiddlewareDispatcher($middleware, $handler)->handle($psrRequest);
         $event->setResponse($this->httpFoundationFactory->createResponse($psrResponse));
     }
@@ -115,32 +122,36 @@ class ActionInitializeListener
     }
 
     /**
-     * Dispatch an Action-class route. With no middleware, the action is only
-     * initialized and left for Symfony to invoke as usual (the PsrResponseListener
-     * then converts the PSR-7 result). With middleware, it runs inside the shared
-     * pipeline so the middleware (e.g. RoleGuard's 403 short-circuit) wraps it
-     * exactly as on the custom App and Laravel.
+     * Dispatch an Action-class route. With LoginMiddleware now always prepended
+     * (when a container is wired), middleware is non-empty for every action route.
+     * The pipeline calls setResponse() so Symfony skips its own controller
+     * invocation (matching the custom App and Laravel behaviour). The terminal
+     * handler initializes the action and invokes the method with route parameters.
+     *
+     * If for any reason the resolver returns no middleware (e.g. no container),
+     * the action is initialized on the raw PSR-7 request and left for Symfony to
+     * invoke as usual (PsrResponseListener converts the result).
      */
     private function dispatchAction(ControllerEvent $event, array $controller): void
     {
         /** @var DefaultActions $actionInstance */
         [$actionInstance, $method] = $controller;
         $request = $event->getRequest();
-        $psrRequest = $this->psrHttpFactory->createRequest($request);
         $middleware = $this->resolveMiddleware($request);
 
         if (empty($middleware)) {
-            // No middleware for this route: initialize the action and let Symfony
-            // invoke the controller itself. The PsrResponseListener (kernel.view)
-            // converts the action's PSR-7 response into a Symfony Response.
+            // Fallback: no middleware resolved (no container). Initialize the
+            // action with a bare PSR-7 request and let Symfony invoke it as usual.
+            $psrRequest = $this->psrHttpFactory->createRequest($request);
             $actionInstance->initialize($psrRequest, null);
             return;
         }
 
-        // Middleware present: run the action inside a PSR-15 pipeline and take
-        // over the response via setResponse(). The terminal handler initializes
-        // the action and calls the method with the route parameters — the same
-        // positional-args convention the custom App and Laravel use.
+        // Middleware present (at minimum LoginMiddleware): run the action inside
+        // the shared PSR-15 pipeline and take over the response via setResponse().
+        // The terminal handler initializes the action and calls the method with
+        // the route parameters — the same positional-args convention the custom
+        // App and Laravel use.
         $routeParams = array_values($request->attributes->get('_route_params', []));
         $handler = new readonly class ($actionInstance, $method, $routeParams) implements RequestHandlerInterface {
             public function __construct(

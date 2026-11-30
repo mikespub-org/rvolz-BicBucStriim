@@ -13,6 +13,7 @@ use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\AppData\BicBucStriim;
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Calibre\Calibre;
+use BicBucStriim\Middleware\LoginMiddleware;
 use BicBucStriim\Session\AuthProvider;
 use BicBucStriim\Session\AuthServices;
 use BicBucStriim\Framework\RendererInterface;
@@ -47,6 +48,12 @@ $builder->addDefinitions([
         } catch (CacheException) {
             return new FilesystemAdapter('BicBucStriim', 3600);
         }
+    },
+    // LoginMiddleware is registered here so MiddlewareResolver can resolve it too
+    LoginMiddleware::class => function (ContainerInterface $c) {
+        $settings = $c->has(Settings::class) ? $c->get(Settings::class) : null;
+        $realm = $settings['appname'] ?? 'BicBucStriim';
+        return new LoginMiddleware($c, $realm, ['js', 'img', 'style']);
     },
     // depends on request - see login middleware
     AuthServices::class => function (ContainerInterface $c) {
