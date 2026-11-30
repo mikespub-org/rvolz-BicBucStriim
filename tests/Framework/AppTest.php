@@ -19,6 +19,11 @@ class AppTest extends TestCase
     protected TestHelper $helper;
     protected string $testDbPath;
 
+    public static function setUpBeforeClass(): void
+    {
+        ini_set('session.gc_maxlifetime', 3600);
+    }
+
     public function setUp(): void
     {
         $this->testDbPath = dirname(__DIR__) . '/fixtures/lib2';
@@ -44,6 +49,7 @@ class AppTest extends TestCase
             'l10n' => new L10n('en'),
             'sep' => ' - ',
             'version' => 'TEST',
+            'must_login' => 0,
         ]);
         $calibre = new Calibre($this->testDbPath . '/metadata.db');
 
@@ -100,6 +106,19 @@ class AppTest extends TestCase
     }
 
     /**
+     * Create an App instance with LoginMiddleware disabled to isolate RoleGuard tests.
+     */
+    private function getAppWithoutLogin(\Psr\Container\ContainerInterface $container): App
+    {
+        return new class ($container) extends App {
+            protected function getLoginMiddleware(): ?\Psr\Http\Server\MiddlewareInterface
+            {
+                return null;
+            }
+        };
+    }
+
+    /**
      * Test that a gated (admin) route is denied when no admin identity is
      * present on the request. This exercises the RoleGuard middleware branch of
      * App::handle() (route['gated'] -> unshift guard -> MiddlewareDispatcher)
@@ -108,7 +127,7 @@ class AppTest extends TestCase
     public function testHandleGatedRouteDenied(): void
     {
         $container = $this->getTestContainer();
-        $app = new App($container);
+        $app = $this->getAppWithoutLogin($container);
 
         // /admin/ is gated: AdminActions requires the admin role.
         $request = RequestUtil::getServerRequest('GET', '/admin/');
@@ -125,7 +144,7 @@ class AppTest extends TestCase
     public function testHandleGatedRouteAllowed(): void
     {
         $container = $this->getTestContainer();
-        $app = new App($container);
+        $app = $this->getAppWithoutLogin($container);
 
         $request = RequestUtil::getServerRequest('GET', '/admin/');
         $auth = TestHelper::getAuth($request, ['role' => 1]);
@@ -146,7 +165,7 @@ class AppTest extends TestCase
     public function testHandleRouteMiddlewareDenied(): void
     {
         $container = $this->getTestContainer();
-        $app = new App($container);
+        $app = $this->getAppWithoutLogin($container);
 
         $request = RequestUtil::getServerRequest('GET', '/authors/1/notes/');
 
@@ -162,10 +181,42 @@ class AppTest extends TestCase
     public function testHandleRouteMiddlewareAllowed(): void
     {
         $container = $this->getTestContainer();
-        $app = new App($container);
+        $app = $this->getAppWithoutLogin($container);
 
         $request = RequestUtil::getServerRequest('GET', '/authors/1/notes/');
         $auth = TestHelper::getAuth($request, ['role' => 1]);
+        $request = $request->withAttribute('auth', $auth);
+
+        $response = $app->handle($request);
+        $this->assertEquals(200, $response->getStatusCode());
+    }
+
+    /**
+     * Test that LoginMiddleware runs first on App::handle() and redirects
+     * unauthenticated requests to protected routes like /admin/.
+     */
+    public function testHandleLoginRedirectOnAdmin(): void
+    {
+        $container = $this->getTestContainer();
+        $app = new App($container);
+
+        $request = RequestUtil::getServerRequest('GET', '/admin/');
+        $response = $app->handle($request);
+        $this->assertEquals(302, $response->getStatusCode());
+        $this->assertStringEndsWith('/login/', $response->getHeaderLine('Location'));
+    }
+
+    /**
+     * Test that LoginMiddleware + RoleGuard allow access to /admin/ on the full
+     * App when a valid admin auth tracker is already present on the request.
+     */
+    public function testHandleLoginAllowedOnAdmin(): void
+    {
+        $container = $this->getTestContainer();
+        $app = new App($container);
+
+        $request = RequestUtil::getServerRequest('GET', '/admin/');
+        $auth = TestHelper::getAuth($request, ['id' => 1, 'role' => 1]);
         $request = $request->withAttribute('auth', $auth);
 
         $response = $app->handle($request);

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace BicBucStriim\Framework;
 
+use BicBucStriim\AppData\Settings;
 use BicBucStriim\Middleware\BasePathMiddleware;
 use BicBucStriim\Middleware\CalibreConfigMiddleware;
+use BicBucStriim\Middleware\LoginMiddleware;
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\ActionResolver;
 use BicBucStriim\Utilities\RequestUtil;
@@ -16,6 +18,7 @@ use Nyholm\Psr7Server\ServerRequestCreator;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Server\MiddlewareInterface;
 
 /**
  * A minimal, custom framework application class.
@@ -132,6 +135,17 @@ class App implements \Psr\Http\Server\RequestHandlerInterface
     }
 
     /**
+     * Build the LoginMiddleware instance to prepend to matched routes.
+     * Can be overridden in tests to isolate route/role-guard behavior.
+     */
+    protected function getLoginMiddleware(): ?MiddlewareInterface
+    {
+        $settings = $this->container->has(Settings::class) ? $this->container->get(Settings::class) : null;
+        $realm = $settings['appname'] ?? 'BicBucStriim';
+        return new LoginMiddleware($this->container, $realm, ['js', 'img', 'style']);
+    }
+
+    /**
      * Dispatch a matched route: resolve its middleware (route-level + the group
      * admin guard for gated routes) via the shared MiddlewareResolver, then run
      * the callable inside the shared MiddlewareDispatcher. The dispatcher invokes
@@ -143,6 +157,11 @@ class App implements \Psr\Http\Server\RequestHandlerInterface
     private function dispatchFound(RouteEntry $route, array $routeParams, ServerRequestInterface $request, ResponseInterface $initialResponse): ResponseInterface
     {
         $middleware = $this->middlewareResolver->resolveForRoute((bool) $route->gated, $route->middleware);
+        $loginMiddleware = $this->getLoginMiddleware();
+        if ($loginMiddleware !== null) {
+            $request = $request->withAttribute(RequestUtil::BBS_ROUTE, $route);
+            array_unshift($middleware, $loginMiddleware);
+        }
         $handler = new readonly class ($this->resolver, $route->callable, $initialResponse, $routeParams) implements \Psr\Http\Server\RequestHandlerInterface {
             public function __construct(
                 private ActionResolver $resolver,
