@@ -159,6 +159,43 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
         ];
     }
 
+    public static function getLoginPolicyMustLogin2Cases()
+    {
+        return [
+            'main-home' => ['main-home', DefaultActions::LOGIN_ALLOW],
+            'main-login' => ['main-login', DefaultActions::LOGIN_INIT],
+            'main-login-post' => ['main-login-post', DefaultActions::LOGIN_INIT],
+            'main-logout' => ['main-logout', DefaultActions::LOGIN_INIT],
+            'main-author-note' => ['main-author-note', DefaultActions::LOGIN_INIT],
+            'main-author-v1' => ['main-author-v1', DefaultActions::LOGIN_INIT],
+            'main-authors-v1' => ['main-authors-v1', DefaultActions::LOGIN_ALLOW],
+            'main-search' => ['main-search', DefaultActions::LOGIN_ALLOW],
+            'main-search-post' => ['main-search-post', DefaultActions::LOGIN_ALLOW],
+            'main-serie-v1' => ['main-serie-v1', DefaultActions::LOGIN_INIT],
+            'main-series-v1' => ['main-series-v1', DefaultActions::LOGIN_ALLOW],
+            'main-tag-v1' => ['main-tag-v1', DefaultActions::LOGIN_ALLOW],
+            'main-tags-v1' => ['main-tags-v1', DefaultActions::LOGIN_ALLOW],
+            'main-title' => ['main-title', DefaultActions::LOGIN_ALLOW],
+            'main-cover-v1' => ['main-cover-v1', DefaultActions::LOGIN_ALLOW],
+            'main-book' => ['main-book', DefaultActions::LOGIN_INIT],
+            'main-access' => ['main-access', DefaultActions::LOGIN_BASIC],
+            'main-kindle' => ['main-kindle', DefaultActions::LOGIN_INIT],
+            'main-thumbnail-v1' => ['main-thumbnail-v1', DefaultActions::LOGIN_ALLOW],
+            'main-titles-v1' => ['main-titles-v1', DefaultActions::LOGIN_ALLOW],
+            'main-authors-v2' => ['main-authors-v2', DefaultActions::LOGIN_ALLOW],
+            'main-author-v2' => ['main-author-v2', DefaultActions::LOGIN_INIT],
+            'main-series-v2' => ['main-series-v2', DefaultActions::LOGIN_ALLOW],
+            'main-serie-v2' => ['main-serie-v2', DefaultActions::LOGIN_INIT],
+            'main-tags-v2' => ['main-tags-v2', DefaultActions::LOGIN_ALLOW],
+            'main-tag-v2' => ['main-tag-v2', DefaultActions::LOGIN_ALLOW],
+            'main-titles-v2' => ['main-titles-v2', DefaultActions::LOGIN_ALLOW],
+            'main-cover-v2' => ['main-cover-v2', DefaultActions::LOGIN_ALLOW],
+            'main-thumbnail-v2' => ['main-thumbnail-v2', DefaultActions::LOGIN_ALLOW],
+            'main-book-v2' => ['main-book-v2', DefaultActions::LOGIN_INIT],
+            'params-scope-type' => ['params-scope-type', DefaultActions::LOGIN_ALLOW],
+        ];
+    }
+
     public function testAddRoutes(): void
     {
         $expected = $this->getExpectedRoutes();
@@ -406,5 +443,11 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
         $body = (string) $response->getBody();
         $this->assertStringContainsString('<title>BicBucStriim :: Login</title>', $body);
         $this->assertStringContainsString('<input type="hidden" name="redirect" value="/titles/7/">', $body);
+    }
+
+    #[PHPUnit\Framework\Attributes\DataProvider('getLoginPolicyMustLogin2Cases')]
+    public function testGetLoginPolicyMustLogin2(string $routeName, string $expected): void
+    {
+        $this->assertSame($expected, MainActions::getLoginPolicy($routeName, 2));
     }
 }

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "953aa74476e9f3193aa8279a97403655",
+    "content-hash": "71caa1c8ca45a18b90a5430d45bcb7bb",
     "packages": [
         {
             "name": "8ctopus/apix-log",

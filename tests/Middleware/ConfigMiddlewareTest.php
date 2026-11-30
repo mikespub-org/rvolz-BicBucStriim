@@ -132,7 +132,7 @@ class ConfigMiddlewareTest extends PHPUnit\Framework\TestCase
             $app = TestHelper::getAppWithContainer($databasePath);
             $bbs = $app->getContainer()->get(BicBucStriim::class);
             // Downgrade the stored db_version so OwnConfigMiddleware sees STATUS_OLD.
-            $bbs->mydb->exec("UPDATE config SET val = '1' WHERE name = 'db_version'");
+            $bbs->getDataDb()->exec("UPDATE config SET val = '1' WHERE name = 'db_version'");
 
             $request = RequestUtil::getServerRequest('GET', '/');
             $handler = TestHelper::getHandler($app, 'HANDLED');

@@ -212,9 +212,9 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
             }
             $handler = TestHelper::getHandler($app, $expected);
 
-            // Expect to be redirected here, except for login and static resources
+            // Expect to be redirected here, except for login/logout and static resources
             $expected = ['Location' => 'vendor/bin/login/'];
-            $noRedirect = ['/login/', '/cover/', '/thumbnail/', '/covers/', '/titlethumbs/'];
+            $noRedirect = ['/login/', '/logout/', '/cover/', '/thumbnail/', '/covers/', '/titlethumbs/'];
             foreach ($noRedirect as $skip) {
                 if (str_contains((string) $pattern, $skip)) {
                     $expected = (string) $output;
@@ -308,7 +308,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
 
         // Build mock AuthProvider with makeAuthTracker == $auth
         $authProvider = $this->getMockBuilder(AuthProvider::class)
-            ->setConstructorArgs([$authServices, $app->getContainer()->get(\BicBucStriim\AppData\BicBucStriim::class)->mydb])
+            ->setConstructorArgs([$authServices, $app->getContainer()->get(\BicBucStriim\AppData\BicBucStriim::class)->getDataDb()])
             ->onlyMethods(['makeAuthTracker'])
             ->getMock();
         $authProvider->expects($this->once())->method('makeAuthTracker')->willReturn($auth);
@@ -346,7 +346,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
 
         // Build mock AuthProvider with makeAuthTracker == $auth
         $authProvider = $this->getMockBuilder(AuthProvider::class)
-            ->setConstructorArgs([$authServices, $app->getContainer()->get(\BicBucStriim\AppData\BicBucStriim::class)->mydb])
+            ->setConstructorArgs([$authServices, $app->getContainer()->get(\BicBucStriim\AppData\BicBucStriim::class)->getDataDb()])
             ->onlyMethods(['makeAuthTracker'])
             ->getMock();
         $authProvider->expects($this->once())->method('makeAuthTracker')->willReturn($auth);

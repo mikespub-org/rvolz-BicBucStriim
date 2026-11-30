@@ -44,8 +44,8 @@ class Calibre
 
     /**
      * Check if the Calibre DB is readable
-     * @param  string $path Path to Calibre DB
-     * @return boolean            true if exists and is readable, else false
+     * @param string $path Path to Calibre DB
+     * @return bool  true if exists and is readable, else false
      */
     public static function checkForCalibre($path)
     {
@@ -86,7 +86,7 @@ class Calibre
 
     /**
      * Is the Calibre library open?
-     * @return boolean    true if open, else false
+     * @return bool true if open, else false
      */
     public function libraryOk()
     {
@@ -314,7 +314,7 @@ class Calibre
     /**
      * Generate a SQL query for selecting books ordered by various fields
      * @param int $searchType CalibreSearchType
-     * @param boolean $sortAscending ASC, result should be sorted ASC or DESC?
+     * @param bool $sortAscending ASC, result should be sorted ASC or DESC?
      * @param string $queryFilter CalibreFilter
      * @param bool $search false, a query with a search filter?
      * @return string                               SQL query

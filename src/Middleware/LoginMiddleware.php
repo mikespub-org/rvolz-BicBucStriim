@@ -158,7 +158,7 @@ class LoginMiddleware extends DefaultMiddleware
     protected function getAuthProvider(): AuthProvider
     {
         return $this->container(AuthProvider::class)
-            ?? new AuthProvider($this->getAuthService(), $this->bbs()->mydb, $this->log());
+            ?? new AuthProvider($this->getAuthService(), $this->bbs()->getDataDb(), $this->log());
     }
 
     /**

@@ -577,7 +577,7 @@ class AdminActions extends DefaultActions
 
     /**
      * Is there a valid - existing - Calibre directory?
-     * @return boolean    true if available
+     * @return bool    true if available
      */
     public function hasValidCalibreDir()
     {

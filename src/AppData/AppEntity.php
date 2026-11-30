@@ -128,7 +128,7 @@ class AppEntity
     /**
      * Delete a link from the collection defined for a Calibre entity.
      * @param int 	$linkId 	ID of the link
-     * @return boolean 			true if the link was deleted, else false
+     * @return bool true if the link was deleted, else false
      */
     public function deleteLink($linkId)
     {
@@ -157,7 +157,7 @@ class AppEntity
 
     /**
      * Delete the note for a Calibre entity
-     * @return boolean true if the note was deleted, else false
+     * @return bool true if the note was deleted, else false
      */
     public function deleteNote()
     {

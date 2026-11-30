@@ -49,10 +49,10 @@ class BicBucStriim
      * We open it first as PDO, because we need that for the
      * authentication library, then we initialize RedBean.
      *
-     * @param string  	$dataPath 	Path to BBS DB (relative to root), default = data/data.db
-     * @param boolean	$freeze 	if true the DB schema is fixed,
-     * 								else RedBeanPHP adapt the schema
-     * 								default = true
+     * @param string $dataPath Path to BBS DB (relative to root), default = data/data.db
+     * @param bool   $freeze   if true the DB schema is fixed,
+     *                         else RedBeanPHP adapt the schema
+     *                         default = true
      */
     public function __construct($dataPath = 'data/data.db', $freeze = true)
     {
@@ -70,19 +70,7 @@ class BicBucStriim
             mkdir($authorsDir);
         }
         if (file_exists($rp) && is_writeable($rp)) {
-            $this->mydb = new PDO('sqlite:' . $rp, null, null, []);
-            //$this->mydb->setAttribute(1002, 'SET NAMES utf8');
-            $this->mydb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $this->mydb->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-            $this->last_error = $this->mydb->errorCode();
-            if (R::hasDatabase('default')) {
-                R::close();
-                R::removeToolBoxByKey('default');
-            }
-            R::setup('sqlite:' . $rp);
-            // force resetting the static Facade properties for tests
-            R::selectDatabase('default', true);
-            R::freeze($freeze);
+            $this->openDataDb($rp, $freeze);
         } else {
             $this->mydb = null;
         }
@@ -94,6 +82,29 @@ class BicBucStriim
             R::close();
             R::removeToolBoxByKey('default');
         }
+    }
+
+    /**
+     * Summary of openDataDb
+     * @param string $realPath
+     * @param bool $freeze
+     * @return void
+     */
+    protected function openDataDb($realPath, $freeze = true)
+    {
+        $this->mydb = new PDO('sqlite:' . $realPath, null, null, []);
+        //$this->mydb->setAttribute(1002, 'SET NAMES utf8');
+        $this->mydb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->mydb->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        $this->last_error = $this->mydb->errorCode();
+        if (R::hasDatabase('default')) {
+            R::close();
+            R::removeToolBoxByKey('default');
+        }
+        R::setup('sqlite:' . $realPath);
+        // force resetting the static Facade properties for tests
+        R::selectDatabase('default', true);
+        R::freeze($freeze);
     }
 
     /**
@@ -114,10 +125,18 @@ class BicBucStriim
         $this->mydb = null;
     }
 
+    /**
+     * Summary of getDataDb
+     * @return PDO|null
+     */
+    public function getDataDb()
+    {
+        return $this->mydb;
+    }
 
     /**
      * Is our own DB open?
-     * @return boolean	true if open, else false
+     * @return bool true if open, else false
      */
     public function dbOk()
     {

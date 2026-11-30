@@ -17,7 +17,7 @@ class InstallUtil
     /**
      * Try to find the GD version number.
      *
-     * @param $module_info string formatted by phpinfo(8)
+     * @param string $module_info string formatted by phpinfo(8)
      * @return string  version number, "0" if not found
      */
     public static function find_gd_version($module_info)

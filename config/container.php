@@ -62,7 +62,7 @@ $builder->addDefinitions([
     AuthProvider::class => function (ContainerInterface $c) {
         return new AuthProvider(
             $c->get(AuthServices::class),
-            $c->get(BicBucStriim::class)->mydb,
+            $c->get(BicBucStriim::class)->getDataDb(),
             $c->get(LoggerInterface::class)
         );
     },

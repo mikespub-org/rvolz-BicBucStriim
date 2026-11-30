@@ -39,7 +39,7 @@ class CalibreUtil
      * form.
      * @param  string $haystack String to be searched
      * @param  string $needle   String to search for
-     * @return boolean          true if $haystack starts with $needle, case insensitive
+     * @return bool          true if $haystack starts with $needle, case insensitive
      */
     public static function stringStartsWith($haystack, $needle)
     {

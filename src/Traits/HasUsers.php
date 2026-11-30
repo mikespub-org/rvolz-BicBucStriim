@@ -42,8 +42,8 @@ trait HasUsers
     /**
      * Add a new user account.
      * The username must be unique. Name and password must not be empty.
-     * @param $username string login name for the account, must be unique
-     * @param $password string clear text password
+     * @param string $username login name for the account, must be unique
+     * @param string $password clear text password
      * @return ?User user account or null if the user exists or one of the parameters is empty
      * @throws Exception if the DB operation failed
      */
@@ -65,7 +65,7 @@ trait HasUsers
     /**
      * Delete a user account from the database.
      * The admin account (ID 1) can't be deleted.
-     * @param $userid integer
+     * @param int $userid integer
      * @return bool true if a user was deleted else false
      */
     public function deleteUser($userid)
@@ -87,7 +87,7 @@ trait HasUsers
     /**
      * Update an existing user account.
      * The username cannot be changed and the password must not be empty.
-     * @param integer 	$userid 	integer
+     * @param int 	    $userid 	integer
      * @param string 	$password 	new clear text password or old encrypted password
      * @param string 	$languages 	comma-delimited set of language identifiers
      * @param string 	$tags 		string comma-delimited set of tags

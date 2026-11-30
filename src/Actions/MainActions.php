@@ -41,7 +41,7 @@ class MainActions extends DefaultActions
         if (in_array($routeName, ['main-cover-v1', 'main-thumbnail-v1', 'main-cover-v2', 'main-thumbnail-v2'], true)) {
             return self::LOGIN_ALLOW;
         }
-        if (in_array($routeName, ['main-login', 'main-login-post'], true)) {
+        if (in_array($routeName, ['main-login', 'main-login-post', 'main-logout'], true)) {
             return self::LOGIN_INIT;
         }
         if ($mustLogin == 1) {
@@ -51,7 +51,6 @@ class MainActions extends DefaultActions
             return self::LOGIN_BASIC;
         }
         if (in_array($routeName, [
-            'main-logout',
             'main-author-v1',
             'main-author-v2',
             'main-author-note',

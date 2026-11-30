@@ -214,7 +214,7 @@
                 li.className = 'bbs-list-item';
                 li.setAttribute('data-user', data.user.id);
                 li.setAttribute('style', "padding: 10px 15px; display: flex; justify-content: space-between; align-items: center;");
-              	li.innerHTML =
+                li.innerHTML =
                   '    <a href="' + root + '/admin/users/' + data.user.id + '/" style="font-weight: 600; font-size: 1.05rem;">' +
                   '      ' + data.user.username + '' +
                   '    </a>' +
