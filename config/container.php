@@ -14,8 +14,10 @@ use BicBucStriim\AppData\BicBucStriim;
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Calibre\Calibre;
 use BicBucStriim\Middleware\LoginMiddleware;
-use BicBucStriim\Session\AuthProvider;
-use BicBucStriim\Session\AuthServices;
+use BicBucStriim\Security\AuthProvider;
+use BicBucStriim\Security\AuthProviderInterface;
+use BicBucStriim\Security\AuthServices;
+use BicBucStriim\Security\AuthServicesInterface;
 use BicBucStriim\Framework\RendererInterface;
 use BicBucStriim\Framework\TwigRenderer;
 use BicBucStriim\Utilities\LinkGenerator;
@@ -55,13 +57,13 @@ $builder->addDefinitions([
         $realm = $settings['appname'] ?? 'BicBucStriim';
         return new LoginMiddleware($c, $realm, ['js', 'img', 'style']);
     },
-    // depends on request - see login middleware
-    AuthServices::class => function (ContainerInterface $c) {
+    // depends on request - see login middleware + auth provider
+    AuthServicesInterface::class => function (ContainerInterface $c) {
         return new AuthServices();
     },
-    AuthProvider::class => function (ContainerInterface $c) {
+    AuthProviderInterface::class => function (ContainerInterface $c) {
         return new AuthProvider(
-            $c->get(AuthServices::class),
+            $c->get(AuthServicesInterface::class),
             $c->get(BicBucStriim::class)->getDataDb(),
             $c->get(LoggerInterface::class)
         );
