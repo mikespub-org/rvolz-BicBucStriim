@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Re-sync `darksoha` theme templates with the default templates
 - Use `LinkGenerator` and `bbs_thumb()` across templates and OPDS feeds
 - Allow colons (`:`) in user passwords for HTTP Basic authentication
-- Update Slim and Symfony dependencies in `composer.json`
+- Update Slim, Symfony and PHPMailer dependencies in `composer.json`
 ### Removed
 - Remove legacy download password protection (config, templates, and translations)
 

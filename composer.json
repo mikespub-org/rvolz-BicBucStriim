@@ -19,7 +19,7 @@
         "php": ">=8.4",
         "michelf/php-markdown": "^2.0",
         "slim/slim": "^4.16",
-        "phpmailer/phpmailer": "^7.2",
+        "phpmailer/phpmailer": "^7.3",
         "twig/twig": "^3.31",
         "aura/auth": "^7.0",
         "aura/session": "^7.0",
