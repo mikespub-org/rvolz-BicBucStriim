@@ -97,7 +97,7 @@ class MiddlewareDispatcherTest extends PHPUnit\Framework\TestCase
         };
         $dispatcher = new MiddlewareDispatcher([$guard], $handler);
 
-        // No 'auth' attribute -> RoleGuard denies with 403 and short-circuits,
+        // No '_bbs_auth' attribute -> RoleGuard denies with 403 and short-circuits,
         // so the handler's reachedCount stays at 0.
         $response = $dispatcher->handle($this->makeRequest());
 

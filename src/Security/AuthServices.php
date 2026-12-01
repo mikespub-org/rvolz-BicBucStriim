@@ -1,10 +1,8 @@
 <?php
 
-namespace BicBucStriim\Session;
+namespace BicBucStriim\Security;
 
 use Aura\Auth\Adapter\AdapterInterface;
-use Aura\Auth\Auth;
-use Aura\Auth\AuthFactory;
 use Aura\Auth\Service\LoginService;
 use Aura\Auth\Service\LogoutService;
 use Aura\Auth\Service\ResumeService;
@@ -13,7 +11,7 @@ use Aura\Auth\Service\ResumeService;
  * Login/Logout/Resume Services for Aura Auth
  * @see https://auraphp.com/packages/2.x/Auth
  */
-class AuthServices
+class AuthServices implements AuthServicesInterface
 {
     protected AuthFactory $authFactory;
     protected ?AdapterInterface $adapter = null;
@@ -83,18 +81,21 @@ class AuthServices
         $this->resumeService = $resumeService;
     }
 
-    public function login(Auth $auth, array $input): void
+    public function login(AuthInterface $auth, array $input): void
     {
+        /** @var Auth $auth */
         $this->getLoginService()->login($auth, $input);
     }
 
-    public function logout(Auth $auth): void
+    public function logout(AuthInterface $auth): void
     {
+        /** @var Auth $auth */
         $this->getLogoutService()->logout($auth);
     }
 
-    public function resume(Auth $auth): void
+    public function resume(AuthInterface $auth): void
     {
+        /** @var Auth $auth */
         $this->getResumeService()->resume($auth);
     }
 }

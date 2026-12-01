@@ -105,7 +105,7 @@ class UtilitiesTest extends PHPUnit\Framework\TestCase
         // @see LoginMiddleware::is_authenticated()
         $session_factory = new SessionFactory();
         $session = $session_factory->newInstance($request->getCookieParams());
-        $request = $request->withAttribute('session', $session);
+        $request = $request->withAttribute(RequestUtil::BBS_SESSION, $session);
         $this->assertEquals($expected, InputUtil::getUserLang($request));
         unset($_COOKIE['lang']);
 

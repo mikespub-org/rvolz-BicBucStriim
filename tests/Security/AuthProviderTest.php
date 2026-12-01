@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace BicBucStriim\Tests\Session;
 
-use Aura\Auth\Auth;
-use Aura\Auth\AuthFactory;
 use Aura\Auth\Session\NullSegment;
 use Aura\Auth\Session\NullSession;
 use Aura\Auth\Status;
-use BicBucStriim\Session\AuthProvider;
-use BicBucStriim\Session\AuthServices;
+use BicBucStriim\Security\Auth;
+use BicBucStriim\Security\AuthFactory;
+use BicBucStriim\Security\AuthProvider;
+use BicBucStriim\Security\AuthServices;
 use BicBucStriim\Session\Session;
 use BicBucStriim\Session\SessionFactory;
 use BicBucStriim\Utilities\RequestUtil;
@@ -48,13 +48,13 @@ class AuthProviderTest extends TestCase
         $authFactory = new AuthFactory($request->getCookieParams(), new NullSession(), new NullSegment());
         $auth = $authFactory->newInstance();
         $auth->setStatus(Status::VALID);
-        $request = $request->withAttribute('auth', $auth);
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
 
         $provider = new AuthProvider(new AuthServices(), $this->createPdo());
         $result = $provider->authenticate($request);
 
         $this->assertSame($request, $result);
-        $this->assertTrue($result->getAttribute('auth')->isValid());
+        $this->assertTrue($result->getAttribute(RequestUtil::BBS_AUTH)->isValid());
     }
 
     public function testValidResumedSessionRemainsValid(): void
@@ -79,8 +79,8 @@ class AuthProviderTest extends TestCase
 
         $result = $provider->authenticate($request);
 
-        $this->assertTrue($result->getAttribute('auth')->isValid());
-        $this->assertInstanceOf(Session::class, $result->getAttribute('session'));
+        $this->assertTrue($result->getAttribute(RequestUtil::BBS_AUTH)->isValid());
+        $this->assertInstanceOf(Session::class, $result->getAttribute(RequestUtil::BBS_SESSION));
     }
 
     public function testInvalidCookieContentsDestroysSessionAndResetsStatus(): void
@@ -105,8 +105,8 @@ class AuthProviderTest extends TestCase
 
         $result = $provider->authenticate($request);
 
-        $this->assertFalse($result->getAttribute('auth')->isValid());
-        $this->assertSame(Status::ANON, $result->getAttribute('auth')->getStatus());
+        $this->assertFalse($result->getAttribute(RequestUtil::BBS_AUTH)->isValid());
+        $this->assertSame(Status::ANON, $result->getAttribute(RequestUtil::BBS_AUTH)->getStatus());
     }
 
     #[PreserveGlobalState(false)]
@@ -119,7 +119,7 @@ class AuthProviderTest extends TestCase
             ->withHeader('PHP_AUTH_USER', 'admin')
             ->withHeader('PHP_AUTH_PW', 'secret');
         $result = $provider->authenticate($validRequest);
-        $this->assertTrue($result->getAttribute('auth')->isValid());
+        $this->assertTrue($result->getAttribute(RequestUtil::BBS_AUTH)->isValid());
         unset($_SESSION[Auth::class]);
     }
 
@@ -133,7 +133,7 @@ class AuthProviderTest extends TestCase
             ->withHeader('PHP_AUTH_USER', 'admin')
             ->withHeader('PHP_AUTH_PW', 'wrong');
         $result = $provider->authenticate($invalidRequest);
-        $this->assertFalse($result->getAttribute('auth')->isValid());
+        $this->assertFalse($result->getAttribute(RequestUtil::BBS_AUTH)->isValid());
         unset($_SESSION[Auth::class]);
     }
 
@@ -146,7 +146,7 @@ class AuthProviderTest extends TestCase
         $validRequest = RequestUtil::getServerRequest('GET', '/admin/')
             ->withHeader('Authorization', 'Basic ' . base64_encode('admin:secret'));
         $result = $provider->authenticate($validRequest);
-        $this->assertTrue($result->getAttribute('auth')->isValid());
+        $this->assertTrue($result->getAttribute(RequestUtil::BBS_AUTH)->isValid());
         unset($_SESSION[Auth::class]);
     }
 
@@ -159,7 +159,7 @@ class AuthProviderTest extends TestCase
         $invalidRequest = RequestUtil::getServerRequest('GET', '/admin/')
             ->withHeader('Authorization', 'Basic ' . base64_encode('admin:wrong'));
         $result = $provider->authenticate($invalidRequest);
-        $this->assertFalse($result->getAttribute('auth')->isValid());
+        $this->assertFalse($result->getAttribute(RequestUtil::BBS_AUTH)->isValid());
         unset($_SESSION[Auth::class]);
     }
 

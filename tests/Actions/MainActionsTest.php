@@ -9,7 +9,7 @@ use BicBucStriim\Utilities\RouteUtil;
 use BicBucStriim\Utilities\TestHelper;
 use BicBucStriim\Utilities\Mailer;
 use BicBucStriim\Utilities\ResponseUtil;
-use BicBucStriim\Session\AuthServices;
+use BicBucStriim\Security\AuthServices;
 use Slim\Factory\AppFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;

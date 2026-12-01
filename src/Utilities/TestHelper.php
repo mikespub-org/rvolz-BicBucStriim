@@ -127,11 +127,11 @@ class TestHelper
     /**
      * Get auth factory with null session & cookies = for resume service and auth below
      * @param mixed $request
-     * @return \Aura\Auth\AuthFactory
+     * @return \BicBucStriim\Security\AuthFactory
      */
     public static function getAuthFactory($request)
     {
-        return new \Aura\Auth\AuthFactory($request->getCookieParams(), new \Aura\Auth\Session\NullSession(), new \Aura\Auth\Session\NullSegment());
+        return new \BicBucStriim\Security\AuthFactory($request->getCookieParams(), new \Aura\Auth\Session\NullSession(), new \Aura\Auth\Session\NullSegment());
     }
 
     /**
@@ -171,7 +171,7 @@ class TestHelper
             'role' => 1,
         ];
         $auth = TestHelper::getAuth($request, $userData);
-        $request = $request->withAttribute('auth', $auth);
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
         return $request;
     }
 

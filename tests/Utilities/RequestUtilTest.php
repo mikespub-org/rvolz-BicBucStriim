@@ -98,7 +98,7 @@ class RequestUtilTest extends PHPUnit\Framework\TestCase
     public function testGetSessionReturnsAttribute(): void
     {
         $session = (object) ['id' => 1];
-        $request = RequestUtil::getServerRequest('GET', '/')->withAttribute('session', $session);
+        $request = RequestUtil::getServerRequest('GET', '/')->withAttribute(RequestUtil::BBS_SESSION, $session);
         $this->assertSame($session, new RequestUtil($request)->getSession());
     }
 
@@ -109,11 +109,11 @@ class RequestUtilTest extends PHPUnit\Framework\TestCase
 
         $admin = RequestUtil::getServerRequest('GET', '/admin/');
         $auth = \BicBucStriim\Utilities\TestHelper::getAuth($admin, ['role' => 1]);
-        $this->assertTrue(new RequestUtil($admin->withAttribute('auth', $auth))->isAdmin());
+        $this->assertTrue(new RequestUtil($admin->withAttribute(RequestUtil::BBS_AUTH, $auth))->isAdmin());
 
         $user = RequestUtil::getServerRequest('GET', '/admin/');
         $uauth = \BicBucStriim\Utilities\TestHelper::getAuth($user, ['role' => 0]);
-        $this->assertFalse(new RequestUtil($user->withAttribute('auth', $uauth))->isAdmin());
+        $this->assertFalse(new RequestUtil($user->withAttribute(RequestUtil::BBS_AUTH, $uauth))->isAdmin());
     }
 
     public function testGetPathInfoStripsBasePathAndQuery(): void

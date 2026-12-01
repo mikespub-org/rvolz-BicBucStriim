@@ -2,8 +2,8 @@
 
 namespace BicBucStriim\Utilities;
 
-use Aura\Auth\Auth;
-use BicBucStriim\Session\Session;
+use BicBucStriim\Security\AuthInterface;
+use BicBucStriim\Session\SessionInterface;
 use BicBucStriim\AppData\Settings;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -13,6 +13,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 class RequestUtil
 {
     public const ADMIN_ROLE = 1;
+    public const BBS_AUTH = '_bbs_auth';
+    public const BBS_SESSION = '_bbs_session';
 
     /**
      * Neutral request attribute key for the detected base path.
@@ -140,20 +142,20 @@ class RequestUtil
 
     /**
      * Get session
-     * @return Session|null
+     * @return SessionInterface|null
      */
     public function getSession()
     {
-        return $this->request->getAttribute('session');
+        return $this->request->getAttribute(self::BBS_SESSION);
     }
 
     /**
      * Get authentication tracker
-     * @return Auth|null
+     * @return AuthInterface|null
      */
     public function getAuth()
     {
-        return $this->request->getAttribute('auth');
+        return $this->request->getAttribute(self::BBS_AUTH);
     }
 
     /**
@@ -191,23 +193,23 @@ class RequestUtil
 
     /**
      * Set session
-     * @param Session $session
+     * @param SessionInterface $session
      * @return Request
      */
     public function setSession($session)
     {
-        $this->request = $this->request->withAttribute('session', $session);
+        $this->request = $this->request->withAttribute(self::BBS_SESSION, $session);
         return $this->request;
     }
 
     /**
      * Set authentication tracker
-     * @param Auth $auth
+     * @param AuthInterface $auth
      * @return Request
      */
     public function setAuth($auth)
     {
-        $this->request = $this->request->withAttribute('auth', $auth);
+        $this->request = $this->request->withAttribute(self::BBS_AUTH, $auth);
         return $this->request;
     }
 

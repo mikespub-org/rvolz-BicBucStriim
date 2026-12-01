@@ -11,8 +11,10 @@ use BicBucStriim\Middleware\CachingMiddleware;
 use BicBucStriim\Middleware\DefaultMiddleware;
 use BicBucStriim\Middleware\LoginMiddleware;
 use BicBucStriim\Middleware\OwnConfigMiddleware;
-use BicBucStriim\Session\AuthProvider;
-use BicBucStriim\Session\AuthServices;
+use BicBucStriim\Security\AuthProvider;
+use BicBucStriim\Security\AuthProviderInterface;
+use BicBucStriim\Security\AuthServices;
+use BicBucStriim\Security\AuthServicesInterface;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\RouteEntry;
 use BicBucStriim\Utilities\TestHelper;
@@ -303,7 +305,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         // Set auth resume service for session
         //$app->getContainer()->set('resume_service', TestHelper::getAuthFactory($request)->newResumeService());
         $authFactory = TestHelper::getAuthFactory($request);
-        $authServices = $app->getContainer()->get(AuthServices::class);
+        $authServices = $app->getContainer()->get(AuthServicesInterface::class);
         $authServices->setAuthFactory($authFactory);
 
         // Build mock AuthProvider with makeAuthTracker == $auth
@@ -312,7 +314,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
             ->onlyMethods(['makeAuthTracker'])
             ->getMock();
         $authProvider->expects($this->once())->method('makeAuthTracker')->willReturn($auth);
-        $app->getContainer()->set(AuthProvider::class, $authProvider);
+        $app->getContainer()->set(AuthProviderInterface::class, $authProvider);
 
         $middleware = new LoginMiddleware($app->getContainer(), $settings['appname'], []);
 
@@ -341,7 +343,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         // Set auth resume service for session
         //$app->getContainer()->set('resume_service', TestHelper::getAuthFactory($request)->newResumeService());
         $authFactory = TestHelper::getAuthFactory($request);
-        $authServices = $app->getContainer()->get(AuthServices::class);
+        $authServices = $app->getContainer()->get(AuthServicesInterface::class);
         $authServices->setAuthFactory($authFactory);
 
         // Build mock AuthProvider with makeAuthTracker == $auth
@@ -350,7 +352,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
             ->onlyMethods(['makeAuthTracker'])
             ->getMock();
         $authProvider->expects($this->once())->method('makeAuthTracker')->willReturn($auth);
-        $app->getContainer()->set(AuthProvider::class, $authProvider);
+        $app->getContainer()->set(AuthProviderInterface::class, $authProvider);
 
         $middleware = new LoginMiddleware($app->getContainer(), $settings['appname'], []);
 

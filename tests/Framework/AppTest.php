@@ -140,7 +140,7 @@ class AppTest extends TestCase
 
     /**
      * Test that a gated (admin) route is allowed and dispatched to the action
-     * when a valid admin identity is present on the request 'auth' attribute.
+     * when a valid admin identity is present on the request '_bbs_auth' attribute.
      */
     public function testHandleGatedRouteAllowed(): void
     {
@@ -149,7 +149,7 @@ class AppTest extends TestCase
 
         $request = RequestUtil::getServerRequest('GET', '/admin/');
         $auth = TestHelper::getAuth($request, ['role' => 1]);
-        $request = $request->withAttribute('auth', $auth);
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
 
         $response = $app->handle($request);
         $this->assertEquals(200, $response->getStatusCode());
@@ -186,7 +186,7 @@ class AppTest extends TestCase
 
         $request = RequestUtil::getServerRequest('GET', '/authors/1/notes/');
         $auth = TestHelper::getAuth($request, ['role' => 1]);
-        $request = $request->withAttribute('auth', $auth);
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
 
         $response = $app->handle($request);
         $this->assertEquals(200, $response->getStatusCode());
@@ -218,7 +218,7 @@ class AppTest extends TestCase
 
         $request = RequestUtil::getServerRequest('GET', '/admin/');
         $auth = TestHelper::getAuth($request, ['id' => 1, 'role' => 1]);
-        $request = $request->withAttribute('auth', $auth);
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
 
         $response = $app->handle($request);
         $this->assertEquals(200, $response->getStatusCode());

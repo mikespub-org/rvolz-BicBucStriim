@@ -15,7 +15,7 @@ use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\AppData\BicBucStriim;
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Calibre\Calibre;
-use BicBucStriim\Session\AuthServices;
+use BicBucStriim\Security\AuthServicesInterface;
 use BicBucStriim\Utilities\LinkGenerator;
 use BicBucStriim\Utilities\Mailer;
 use BicBucStriim\Utilities\Thumbnails;
@@ -159,10 +159,10 @@ trait AppTrait
 
     /**
      * Get auth services
-     * @return AuthServices
+     * @return AuthServicesInterface
      */
     public function getAuthService()
     {
-        return $this->container(AuthServices::class);
+        return $this->container(AuthServicesInterface::class);
     }
 }

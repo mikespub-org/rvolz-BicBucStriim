@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 /**
  * Tests for the framework-agnostic admin access guard used by the custom App.
  *
- * RoleGuard fails closed: without a valid admin identity on the 'auth' request
+ * RoleGuard fails closed: without a valid admin identity on the '_bbs_auth' request
  * attribute it denies everyone with a 403.
  */
 #[CoversClass(RoleGuard::class)]
@@ -36,7 +36,7 @@ class RoleGuardTest extends PHPUnit\Framework\TestCase
         $request = RequestUtil::getServerRequest('GET', '/admin/');
         // role 0 = regular (non-admin) user with a valid identity
         $auth = TestHelper::getAuth($request, ['role' => 0]);
-        $request = $request->withAttribute('auth', $auth);
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
         $handler = new CallableHandler(function ($request) {
             throw new RuntimeException('handler must not be reached');
         });
@@ -51,7 +51,7 @@ class RoleGuardTest extends PHPUnit\Framework\TestCase
         $request = RequestUtil::getServerRequest('GET', '/admin/');
         // role 1 = admin
         $auth = TestHelper::getAuth($request, ['role' => 1]);
-        $request = $request->withAttribute('auth', $auth);
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
 
         $handler = new CallableHandler(function ($request) {
             $response = new Psr17Factory()->createResponse();

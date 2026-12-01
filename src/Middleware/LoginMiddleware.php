@@ -12,7 +12,9 @@
 namespace BicBucStriim\Middleware;
 
 use BicBucStriim\Actions\DefaultActions;
-use BicBucStriim\Session\AuthProvider;
+use BicBucStriim\Security\AuthProvider;
+use BicBucStriim\Security\AuthProviderInterface;
+use BicBucStriim\Security\AuthServicesInterface;
 use BicBucStriim\Utilities\InputUtil;
 use BicBucStriim\Utilities\L10n;
 use BicBucStriim\Utilities\ResponseUtil;
@@ -153,12 +155,12 @@ class LoginMiddleware extends DefaultMiddleware
 
     /**
      * Get the authentication provider for the current request.
-     * @return AuthProvider
+     * @return AuthProviderInterface
      */
-    protected function getAuthProvider(): AuthProvider
+    protected function getAuthProvider(): AuthProviderInterface
     {
-        return $this->container(AuthProvider::class)
-            ?? new AuthProvider($this->getAuthService(), $this->bbs()->getDataDb(), $this->log());
+        return $this->container(AuthProviderInterface::class)
+            ?? new AuthProvider($this->container(AuthServicesInterface::class), $this->bbs()->getDataDb(), $this->log());
     }
 
     /**

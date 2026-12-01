@@ -9,12 +9,13 @@
  *
  */
 
-namespace BicBucStriim\Session;
+namespace BicBucStriim\Security;
 
-use Aura\Auth\Auth;
-use Aura\Auth\AuthFactory;
 use Aura\Auth\Status;
 use Aura\Auth\Verifier\PasswordVerifier;
+use BicBucStriim\Session\Session;
+use BicBucStriim\Session\SessionFactory;
+use BicBucStriim\Utilities\RequestUtil;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -22,7 +23,7 @@ use Psr\Log\NullLogger;
 /**
  * Framework-agnostic authentication provider handling session resume and HTTP/PHP Basic auth.
  */
-class AuthProvider
+class AuthProvider implements AuthProviderInterface
 {
     protected AuthServices $authService;
     protected \PDO $pdo;
@@ -37,26 +38,26 @@ class AuthProvider
 
     /**
      * Authenticate the request via existing session cookie or HTTP/PHP Basic auth headers.
-     * Attaches 'auth' and 'session' attributes to the returned request.
+     * Attaches '_bbs_auth' and '_bbs_session' attributes to the returned request.
      *
      * @param Request $request HTTP request
      * @param string $basePath Base path for the session cookie
-     * @return Request Updated request with 'auth' and 'session' attributes
+     * @return Request Updated request with '_bbs_auth' and '_bbs_session' attributes
      */
     public function authenticate(Request $request, string $basePath = ''): Request
     {
         // pre-authenticated request e.g. for AdminActionsTest
-        if ($request->getAttribute('auth')?->isValid()) {
+        if ($request->getAttribute(RequestUtil::BBS_AUTH)?->isValid()) {
             return $request;
         }
         $session = $this->makeSession($request, $basePath);
         $authTracker = $this->makeAuthTracker($request, $session);
-        // @internal this sets 'auth' attribute on $request
-        $request = $request->withAttribute('auth', $authTracker);
+        // @internal this sets '_bbs_auth' attribute on $request
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $authTracker);
         try {
             $this->authService->resume($authTracker);
-            // @internal this sets 'session' attribute on $request
-            $request = $request->withAttribute('session', $session);
+            // @internal this sets '_bbs_session' attribute on $request
+            $request = $request->withAttribute(RequestUtil::BBS_SESSION, $session);
         } catch (\ErrorException $e) {
             $this->logger->warning('login error: bad cookie data ' . var_export($e::class, true));
         }

@@ -43,7 +43,7 @@ class GatekeeperMiddleware implements MiddlewareInterface
 
     /**
      * Check if user has admin access or return error page response
-     * @see \BicBucStriim\Actions\DefaultActions::check_admin()
+     * @see \BicBucStriim\Framework\RoleGuard::isAllowed()
      * @param Request $request The request
      * @param RequestHandler $handler The handler
      * @return Response The response
@@ -51,7 +51,7 @@ class GatekeeperMiddleware implements MiddlewareInterface
     public function process(Request $request, RequestHandler $handler): Response
     {
         // Shared, framework-agnostic admin policy. The decision needs only the
-        // request (the authenticated 'auth' attribute), so no DefaultActions
+        // request (the authenticated '_bbs_auth' attribute), so no DefaultActions
         // initialization is required on the allowed path.
         if (RoleGuard::isAllowed($request)) {
             return $handler->handle($request);

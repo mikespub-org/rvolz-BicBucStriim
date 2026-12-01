@@ -27,7 +27,7 @@ class InputUtil
             $userLangs[] = $query['lang'];
         }
         // 2nd highest priority: SESSION parameter 'lang' - from COOKIE, not SESSION or Auth::getUserData()
-        $session = $request->getAttribute('session');
+        $session = $request->getAttribute(RequestUtil::BBS_SESSION);
         if (isset($session)) {
             /** @var Session $session */
             $sessionLanguage = $session->getCookie('lang');

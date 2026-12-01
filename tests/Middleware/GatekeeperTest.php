@@ -34,7 +34,7 @@ class GatekeeperTest extends PHPUnit\Framework\TestCase
             'role' => 1,
         ];
         $auth = TestHelper::getAuth($request, $userData);
-        $request = $request->withAttribute('auth', $auth);
+        $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
         $handler = TestHelper::getHandler($app, $expected);
 
         $gatekeeper = new GatekeeperMiddleware($app->getContainer());

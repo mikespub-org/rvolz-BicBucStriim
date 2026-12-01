@@ -22,7 +22,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  * on DefaultActions or the template engine, both of which are Slim-coupled.
  *
  * It relies on the authenticated identity being present on the request as the
- * 'auth' attribute (as set by the Slim login middleware / an auth bridge).
+ * '_bbs_auth' attribute (as set by the login middleware + auth provider / an auth bridge).
  * Frameworks without such a bridge therefore fail closed (deny everyone) until
  * auth is bridged, which is safer than leaving admin routes unprotected.
  */
@@ -40,7 +40,7 @@ class RoleGuard implements MiddlewareInterface
      * (the custom App, Symfony, Laravel).
      *
      * Applies the same check as the Slim GatekeeperMiddleware: the request is
-     * allowed only if it carries an authenticated admin identity (the 'auth'
+     * allowed only if it carries an authenticated admin identity (the '_bbs_auth'
      * request attribute, as set by a login/auth bridge). Frameworks without
      * such a bridge therefore fail closed (deny everyone) until auth is
      * bridged, which is safer than leaving admin routes unprotected.

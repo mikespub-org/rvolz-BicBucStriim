@@ -345,7 +345,7 @@ class DefaultActions implements \BicBucStriim\Traits\AppInterface
         if (empty($session)) {
             return;
         }
-        $session->getLocalSegment()->setFlash($key, $value);
+        $session->setFlash($key, $value);
     }
 
     /**
@@ -359,6 +359,6 @@ class DefaultActions implements \BicBucStriim\Traits\AppInterface
         if (empty($session)) {
             return null;
         }
-        return $session->getLocalSegment()->getFlash($key);
+        return $session->getFlash($key);
     }
 }

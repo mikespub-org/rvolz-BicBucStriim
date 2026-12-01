@@ -92,7 +92,7 @@ interface AppInterface
 
     /**
      * Get auth services
-     * @return \BicBucStriim\Session\AuthServices
+     * @return \BicBucStriim\Security\AuthServices
      */
     public function getAuthService();
 }
