@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 /**
  * OPDS Generator test suite.
  *
@@ -18,9 +20,10 @@ use BicBucStriim\Utilities\OpdsGenerator;
 use BicBucStriim\Utilities\L10n;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(OpdsGenerator::class)]
-class OpdsGeneratorTest extends PHPUnit\Framework\TestCase
+class OpdsGeneratorTest extends TestCase
 {
     public static string $opds_rng;
     public static string $cdb2;
@@ -100,8 +103,8 @@ class OpdsGeneratorTest extends PHPUnit\Framework\TestCase
             $offsetString = '+00:00'; // No need to calculate offset, as default timezone is already UTC
         } else {
             $millis = strtotime((string) $phpTime); // Convert time to milliseconds since 1970, using default timezone
-            $timezone = new DateTimeZone(date_default_timezone_get()); // Get default system timezone to create a new DateTimeZone object
-            $offset = $timezone->getOffset(new DateTime($phpTime)); // Offset in seconds to UTC
+            $timezone = new \DateTimeZone(date_default_timezone_get()); // Get default system timezone to create a new DateTimeZone object
+            $offset = $timezone->getOffset(new \DateTime($phpTime)); // Offset in seconds to UTC
             $offsetHours = round(abs($offset) / 3600);
             $offsetMinutes = round((abs($offset) - $offsetHours * 3600) / 60);
             $offsetString = ($offset < 0 ? '-' : '+')
@@ -263,7 +266,7 @@ class OpdsGeneratorTest extends PHPUnit\Framework\TestCase
             $tl['page'] + 1,
             $tl['pages'] - 1
         );
-        $feed = new SimpleXMLElement($xml);
+        $feed = new \SimpleXMLElement($xml);
         $this->assertEquals(7, count($feed->link));
         $oslnk = $feed->link[0];
         $this->assertEquals(OpdsGenerator::OPENSEARCH_MIME, (string) $oslnk['type']);

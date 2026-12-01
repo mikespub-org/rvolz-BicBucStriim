@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 /**
  * BicBucStriim
  *
@@ -18,9 +20,10 @@ use BicBucStriim\Utilities\ResponseUtil;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ResponseUtil::class)]
-class ResponseUtilTest extends PHPUnit\Framework\TestCase
+class ResponseUtilTest extends TestCase
 {
     /**
      * Read a protected property of a ResponseUtil instance via reflection.

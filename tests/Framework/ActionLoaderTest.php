@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Framework;
+
 use BicBucStriim\Framework\ActionLoader;
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\AdminActions;
@@ -11,6 +13,7 @@ use BicBucStriim\Actions\MetadataActions;
 use BicBucStriim\Actions\OpdsActions;
 use BicBucStriim\AppData\Settings;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the ActionLoader: the single source of truth for which action
@@ -19,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ActionLoader::class)]
 #[CoversClass(ActionRegistry::class)]
 #[CoversClass(Settings::class)]
-class ActionLoaderTest extends PHPUnit\Framework\TestCase
+class ActionLoaderTest extends TestCase
 {
     public function testDescriptorsWithoutApiSlot(): void
     {

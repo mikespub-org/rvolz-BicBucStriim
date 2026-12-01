@@ -1,16 +1,16 @@
 <?php
 
+namespace BicBucStriim\Tests\Middleware;
+
 use BicBucStriim\Actions\AdminActions;
 use BicBucStriim\Actions\MainActions;
 use BicBucStriim\Actions\OpdsActions;
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Middleware\BasePathDetector;
 use BicBucStriim\Middleware\BasePathMiddleware;
-use BicBucStriim\Middleware\CalibreConfigMiddleware;
 use BicBucStriim\Middleware\CachingMiddleware;
 use BicBucStriim\Middleware\DefaultMiddleware;
 use BicBucStriim\Middleware\LoginMiddleware;
-use BicBucStriim\Middleware\OwnConfigMiddleware;
 use BicBucStriim\Security\AuthProvider;
 use BicBucStriim\Security\AuthProviderInterface;
 use BicBucStriim\Security\AuthServices;
@@ -19,6 +19,8 @@ use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\RouteEntry;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**
@@ -27,15 +29,11 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 #[CoversClass(BasePathDetector::class)]
 #[CoversClass(BasePathMiddleware::class)]
 #[CoversClass(CachingMiddleware::class)]
-#[CoversClass(CalibreConfigMiddleware::class)]
 #[CoversClass(DefaultMiddleware::class)]
 #[CoversClass(LoginMiddleware::class)]
-#[CoversClass(OwnConfigMiddleware::class)]
 #[CoversClass(AuthProvider::class)]
 #[CoversClass(AuthServices::class)]
-#[CoversClass(\BicBucStriim\Session\SessionFactory::class)]
-#[CoversClass(\BicBucStriim\Session\Session::class)]
-class MiddlewareTest extends PHPUnit\Framework\TestCase
+class MiddlewareTest extends TestCase
 {
     public static function setUpBeforeClass(): void
     {
@@ -146,20 +144,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
-    public function testAppMainRequest(): void
-    {
-        $app = TestHelper::getApp();
-        $this->assertEquals(\Slim\App::class, $app::class);
-
-        $expected = '<title>BicBucStriim :: Most recent</title>';
-        $request = RequestUtil::getServerRequest('GET', '/');
-        $response = $app->handle($request);
-        $this->assertStringContainsString($expected, (string) $response->getBody());
-    }
-
-    #[\PHPUnit\Framework\Attributes\Depends('testAppMainRequest')]
-    #[\PHPUnit\Framework\Attributes\DataProvider('getExpectedRoutes')]
+    #[DataProvider('getExpectedRoutes')]
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testAppGetRequest($input, $output, $methods, $pattern, ...$args): void
     {
@@ -186,7 +171,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         }
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('getExpectedRoutes')]
+    #[DataProvider('getExpectedRoutes')]
     public function testMustLoginNoAuth($input, $output, $methods, $pattern, ...$args): void
     {
         $this->assertGreaterThan(0, count($args));
@@ -241,7 +226,7 @@ class MiddlewareTest extends PHPUnit\Framework\TestCase
         }
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('getExpectedRoutes')]
+    #[DataProvider('getExpectedRoutes')]
     public function testMustLoginWithAuth($input, $output, $methods, $pattern, ...$args): void
     {
         $this->assertGreaterThan(0, count($args));

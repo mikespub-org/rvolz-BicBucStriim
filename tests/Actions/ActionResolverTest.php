@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\ActionResolver;
 use BicBucStriim\Actions\DefaultActions;
@@ -7,6 +9,7 @@ use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\TestHelper;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -20,7 +23,7 @@ use Psr\Http\Message\ResponseInterface;
 #[CoversClass(ActionResolver::class)]
 #[CoversClass(ActionRegistry::class)]
 #[CoversClass(DefaultActions::class)]
-class ActionResolverTest extends PHPUnit\Framework\TestCase
+class ActionResolverTest extends TestCase
 {
     public function testResolveDispatchesMethodWithArgs(): void
     {

@@ -1,14 +1,18 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\MainActions;
 use BicBucStriim\Calibre\Book;
 use BicBucStriim\Calibre\Data;
+use BicBucStriim\Tests\Actions\MainActionsTest;
 use BicBucStriim\Utilities\LinkGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(LinkGenerator::class)]
-class LinkGeneratorTest extends PHPUnit\Framework\TestCase
+class LinkGeneratorTest extends TestCase
 {
     protected LinkGenerator $generator;
 

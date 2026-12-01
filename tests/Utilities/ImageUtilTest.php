@@ -1,10 +1,13 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 use BicBucStriim\Utilities\ImageUtil;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ImageUtil::class)]
-class ImageUtilTest extends PHPUnit\Framework\TestCase
+class ImageUtilTest extends TestCase
 {
     /** @var string path to a small portrait JPEG fixture (600x900) */
     protected string $jpegFixture;

@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\ExtraActions;
 use BicBucStriim\AppData\BicBucStriim;
@@ -9,6 +11,7 @@ use BicBucStriim\Utilities\RouteUtil;
 use BicBucStriim\Utilities\TestHelper;
 use Slim\Factory\AppFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ExtraActions::class)]
@@ -101,7 +104,7 @@ class ExtraActionsTest extends TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('getMetadataCallbacks')]
+    #[DataProvider('getMetadataCallbacks')]
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testMetadataCallbacksAddLinks(
         string $callback,

@@ -54,6 +54,11 @@
             "src"
         ]
     },
+    "autoload-dev": {
+        "psr-4": {
+            "BicBucStriim\\Tests\\": "tests/"
+        }
+    },
     "config": {
         "optimize-autoloader": true
     }

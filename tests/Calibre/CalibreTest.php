@@ -1,12 +1,15 @@
 <?php
 
+namespace BicBucStriim\Tests\Calibre;
+
 use BicBucStriim\Calibre\Calibre;
 use BicBucStriim\Calibre\CalibreFilter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Calibre::class)]
 #[CoversClass(CalibreFilter::class)]
-class CalibreTest extends PHPUnit\Framework\TestCase
+class CalibreTest extends TestCase
 {
     public static $cdb1;
     public static $cdb2;

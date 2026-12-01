@@ -1,16 +1,19 @@
 <?php
 
+namespace BicBucStriim\Tests\Middleware;
+
 use BicBucStriim\Actions\DefaultActions;
 use BicBucStriim\Middleware\GatekeeperMiddleware;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DefaultActions::class)]
 #[CoversClass(RequestUtil::class)]
 #[CoversClass(TestHelper::class)]
 #[CoversClass(GatekeeperMiddleware::class)]
-class GatekeeperTest extends PHPUnit\Framework\TestCase
+class GatekeeperTest extends TestCase
 {
     public function testGatekeeper(): void
     {

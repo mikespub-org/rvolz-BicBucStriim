@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\DefaultActions;
 use BicBucStriim\Utilities\RequestUtil;
@@ -9,13 +11,14 @@ use BicBucStriim\Utilities\TestHelper;
 use BicBucStriim\Utilities\ActionsWrapperStrategy;
 use Slim\Factory\AppFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DefaultActions::class)]
 #[CoversClass(ActionsWrapperStrategy::class)]
 #[CoversClass(RequestUtil::class)]
 #[CoversClass(ResponseUtil::class)]
 #[CoversClass(RouteUtil::class)]
-class DefaultActionsTest extends PHPUnit\Framework\TestCase
+class DefaultActionsTest extends TestCase
 {
     public static function getExpectedRoutes()
     {

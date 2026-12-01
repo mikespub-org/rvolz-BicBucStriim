@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+namespace BicBucStriim\Tests\Framework;
+
 use BicBucStriim\Framework\LaravelRenderer;
 use BicBucStriim\Framework\SymfonyRenderer;
 use BicBucStriim\Framework\TwigRenderer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the three Twig-based RendererInterface implementations.
@@ -17,7 +20,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(TwigRenderer::class)]
 #[CoversClass(LaravelRenderer::class)]
 #[CoversClass(SymfonyRenderer::class)]
-class RendererTest extends PHPUnit\Framework\TestCase
+class RendererTest extends TestCase
 {
     /** @return array{string, \Twig\Environment} */
     private function makeTwig(array $templates): array

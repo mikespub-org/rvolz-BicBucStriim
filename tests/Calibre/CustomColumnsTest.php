@@ -1,10 +1,13 @@
 <?php
 
+namespace BicBucStriim\Tests\Calibre;
+
 use BicBucStriim\Calibre\Calibre;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Calibre::class)]
-class CustomColumnsTest extends PHPUnit\Framework\TestCase
+class CustomColumnsTest extends TestCase
 {
     public static $cdb1;
     public static $cdb2;
@@ -32,7 +35,7 @@ class CustomColumnsTest extends PHPUnit\Framework\TestCase
     {
         $ccs = $this->calibre->customColumns(7);
         #print_r($ccs);
-        $this->assertEquals(9, sizeof($ccs));
+        $this->assertEquals(9, count($ccs));
         $this->assertEquals('col2a, col2b', $ccs['Col2']['value']);
     }
 
@@ -41,13 +44,13 @@ class CustomColumnsTest extends PHPUnit\Framework\TestCase
     {
         $ccs = $this->calibre->customColumns(5);
         #print_r($ccs);
-        $this->assertEquals(0, sizeof($ccs));
+        $this->assertEquals(0, count($ccs));
     }
 
     # Only one cc
     public function testCustomColumnsJustOneCC(): void
     {
         $ccs = $this->calibre->customColumns(1);
-        $this->assertEquals(1, sizeof($ccs));
+        $this->assertEquals(1, count($ccs));
     }
 }

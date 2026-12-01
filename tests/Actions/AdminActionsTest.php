@@ -1,16 +1,20 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\AdminActions;
 use BicBucStriim\AppData\BicBucStriim;
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(AdminActions::class)]
-class AdminActionsTest extends PHPUnit\Framework\TestCase
+class AdminActionsTest extends TestCase
 {
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testGetUsers(): void
@@ -92,7 +96,7 @@ class AdminActionsTest extends PHPUnit\Framework\TestCase
             ->setConstructorArgs(['data/data.db', true])
             ->onlyMethods(['addUser'])
             ->getMock();
-        $mock->expects($this->once())->method('addUser')->willThrowException(new Exception('Test exception'));
+        $mock->expects($this->once())->method('addUser')->willThrowException(new \Exception('Test exception'));
         $app->getContainer()->set(BicBucStriim::class, $mock);
 
         $expected = 'Error while applying changes';
@@ -243,7 +247,7 @@ class AdminActionsTest extends PHPUnit\Framework\TestCase
         return ['below minimum' => [0], 'above maximum' => [101]];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('validPageSizes')]
+    #[DataProvider('validPageSizes')]
     public function testChangeJsonPersistsValidPageSizeInFixtureDatabase(int $pageSize): void
     {
         $databasePath = TestHelper::copyFixtureDatabase();
@@ -272,7 +276,7 @@ class AdminActionsTest extends PHPUnit\Framework\TestCase
         }
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('invalidPageSizes')]
+    #[DataProvider('invalidPageSizes')]
     public function testChangeJsonRejectsPageSizeOutsideAllowedRange(int $pageSize): void
     {
         $settings = new Settings([
@@ -357,7 +361,7 @@ class AdminActionsTest extends PHPUnit\Framework\TestCase
         $action->method('buildTitleTimeSortOptions')->willReturn([]);
         $action->method('buildTemplatesDirs')->willReturn([]);
 
-        new ReflectionProperty(\BicBucStriim\Actions\DefaultActions::class, 'requester')
+        new \ReflectionProperty(\BicBucStriim\Actions\DefaultActions::class, 'requester')
             ->setValue($action, $requester);
 
         return [$action, $bbs];

@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Calibre;
+
 /**
  * Test our workaround to search for items with non-ascii names
  */
@@ -7,10 +9,11 @@
 use BicBucStriim\Calibre\Calibre;
 use BicBucStriim\Calibre\CalibreFilter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Calibre::class)]
 #[CoversClass(CalibreFilter::class)]
-class CalibreIcuTest extends PHPUnit\Framework\TestCase
+class CalibreIcuTest extends TestCase
 {
     public static $cdb4;
 

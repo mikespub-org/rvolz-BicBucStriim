@@ -1,14 +1,20 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\MainActions;
 use BicBucStriim\Actions\OpdsActions;
 use BicBucStriim\Framework\RoleGuard;
+use BicBucStriim\Tests\Actions\MainActionsTest;
+use BicBucStriim\Tests\Actions\OpdsActionsTest;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\RouteEntry;
 use BicBucStriim\Utilities\RouteUtil;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -34,7 +40,7 @@ use Slim\Factory\AppFactory;
  * method-expansion / naming / flat-path contract.
  */
 #[CoversClass(RouteUtil::class)]
-class RouteUtilTest extends PHPUnit\Framework\TestCase
+class RouteUtilTest extends TestCase
 {
     public function testParseRouteTupleMinimalHasNoMiddleware(): void
     {
@@ -260,7 +266,7 @@ class RouteUtilTest extends PHPUnit\Framework\TestCase
         return MainActionsTest::getExpectedRoutes() + OpdsActionsTest::getExpectedRoutes();
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('getExpectedRoutes')]
+    #[DataProvider('getExpectedRoutes')]
     public function testGetPathFromRouteMap($input, $output, $methods, $pattern, ...$args): void
     {
         $this->assertGreaterThan(0, count($args));

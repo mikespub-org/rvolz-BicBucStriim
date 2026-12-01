@@ -1,11 +1,14 @@
 <?php
 
+namespace BicBucStriim\Tests\Framework;
+
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Framework\MiddlewareResolver;
 use BicBucStriim\Framework\RoleGuard;
 use BicBucStriim\Middleware\LoginMiddleware;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -22,7 +25,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  * valid PSR-15 middleware.
  */
 #[CoversClass(MiddlewareResolver::class)]
-class MiddlewareResolverTest extends PHPUnit\Framework\TestCase
+class MiddlewareResolverTest extends TestCase
 {
     /** A middleware with a no-argument constructor. */
     private function makeNoArgMiddlewareClass(): string
@@ -36,9 +39,9 @@ class MiddlewareResolverTest extends PHPUnit\Framework\TestCase
     }
 
     /** Minimal PSR-11 container stub (mirrors ContainerAdapterTest). */
-    private function makePsr11Container(array $entries = []): Psr\Container\ContainerInterface
+    private function makePsr11Container(array $entries = []): \Psr\Container\ContainerInterface
     {
-        return new class ($entries) implements Psr\Container\ContainerInterface {
+        return new class ($entries) implements \Psr\Container\ContainerInterface {
             private array $entries;
 
             public function __construct(array $entries)
@@ -49,7 +52,7 @@ class MiddlewareResolverTest extends PHPUnit\Framework\TestCase
             public function get(string $id): mixed
             {
                 if (!array_key_exists($id, $this->entries)) {
-                    throw new class extends \RuntimeException implements Psr\Container\NotFoundExceptionInterface {};
+                    throw new class extends \RuntimeException implements \Psr\Container\NotFoundExceptionInterface {};
                 }
                 return $this->entries[$id];
             }

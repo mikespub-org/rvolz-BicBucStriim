@@ -121,6 +121,7 @@ $builder->addDefinitions([
     ActionRegistry::class => function (ContainerInterface $c) {
         return new ActionRegistry($c);
     },
+    // depends on action registry for route map
     LinkGenerator::class => function (ContainerInterface $c) {
         $registry = $c->get(ActionRegistry::class);
         return new LinkGenerator($registry);

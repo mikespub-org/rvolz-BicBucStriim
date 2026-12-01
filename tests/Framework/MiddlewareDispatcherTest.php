@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+namespace BicBucStriim\Tests\Framework;
+
 use BicBucStriim\Framework\MiddlewareDispatcher;
 use BicBucStriim\Framework\RoleGuard;
 use BicBucStriim\Utilities\RequestUtil;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -19,7 +22,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  * (a guard returning 403 never reaches the terminal handler).
  */
 #[CoversClass(MiddlewareDispatcher::class)]
-class MiddlewareDispatcherTest extends PHPUnit\Framework\TestCase
+class MiddlewareDispatcherTest extends TestCase
 {
     private function makeRequest(): ServerRequestInterface
     {

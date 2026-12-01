@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\AdminActions;
 use BicBucStriim\Actions\ApiActions;
@@ -8,6 +10,7 @@ use BicBucStriim\Framework\ContainerAdapter;
 use BicBucStriim\Utilities\RouteEntry;
 use BicBucStriim\Utilities\RouteUtil;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the framework-agnostic route registry consumed by the Symfony,
@@ -24,7 +27,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(ApiActions::class)]
 #[CoversClass(ContainerAdapter::class)]
 #[CoversClass(RouteUtil::class)]
-class ActionRegistryTest extends PHPUnit\Framework\TestCase
+class ActionRegistryTest extends TestCase
 {
     public function testRegisterUsesExplicitPrefix(): void
     {

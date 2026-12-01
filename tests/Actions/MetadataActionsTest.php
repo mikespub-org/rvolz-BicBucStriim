@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\MetadataActions;
 use BicBucStriim\AppData\BicBucStriim;

@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\DefaultActions;
 use BicBucStriim\Actions\OpdsActions;
@@ -8,11 +10,13 @@ use BicBucStriim\Utilities\RouteUtil;
 use BicBucStriim\Utilities\TestHelper;
 use Slim\Factory\AppFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(OpdsActions::class)]
 #[CoversClass(DefaultActions::class)]
 #[CoversClass(TestHelper::class)]
-class OpdsActionsTest extends PHPUnit\Framework\TestCase
+class OpdsActionsTest extends TestCase
 {
     public static function getExpectedRoutes()
     {
@@ -108,7 +112,7 @@ class OpdsActionsTest extends PHPUnit\Framework\TestCase
         }
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('getExpectedRoutes')]
+    #[DataProvider('getExpectedRoutes')]
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testAppGetRequest($input, $output, $methods, $pattern, ...$args): void
     {

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace BicBucStriim\Tests\AppData;
+
 if (!defined('REDBEAN_MODEL_PREFIX')) {
     define('REDBEAN_MODEL_PREFIX', '\\BicBucStriim\\Models\\');
 }
@@ -14,6 +16,7 @@ use BicBucStriim\AppData\DataConstants;
 use BicBucStriim\Models\Calibrething;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the HasBooks/HasSeries/HasTags delegating traits.
@@ -27,7 +30,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(AppSeries::class)]
 #[CoversClass(AppTag::class)]
 #[CoversClass(Calibrething::class)]
-class CalibreRefsTest extends PHPUnit\Framework\TestCase
+class CalibreRefsTest extends TestCase
 {
     public static $data;
     public static $datadb;

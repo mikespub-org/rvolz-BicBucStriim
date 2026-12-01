@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BicBucStriim\Tests\Session;
+namespace BicBucStriim\Tests\Security;
 
 use Aura\Auth\Session\NullSegment;
 use Aura\Auth\Session\NullSession;
@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(AuthFactory::class)]
 #[CoversClass(AuthProvider::class)]
 #[CoversClass(AuthServices::class)]
 #[CoversClass(Session::class)]

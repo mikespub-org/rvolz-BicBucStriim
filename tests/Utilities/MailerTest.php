@@ -1,10 +1,14 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 use BicBucStriim\Utilities\Mailer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Mailer::class)]
-class MailerTest extends PHPUnit\Framework\TestCase
+class MailerTest extends TestCase
 {
     public static $fixt;
 
@@ -23,7 +27,7 @@ class MailerTest extends PHPUnit\Framework\TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('mailProvider')]
+    #[DataProvider('mailProvider')]
     public function testSendMail($type, $method, $expected, $result): void
     {
         /** @var Mailer $mailer */

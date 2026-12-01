@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 /**
  * EPUB metadata converter test suite.
  *
@@ -13,12 +15,13 @@ use BicBucStriim\Utilities\EPubDOMElement;
 use BicBucStriim\Utilities\EPubDOMXPath;
 use BicBucStriim\Utilities\MetadataEpub;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(MetadataEpub::class)]
 #[CoversClass(EPub::class)]
 #[CoversClass(EPubDOMXPath::class)]
 #[CoversClass(EPubDOMElement::class)]
-class MetadataEpubTest extends PHPUnit\Framework\TestCase
+class MetadataEpubTest extends TestCase
 {
     public static $data;
     public static $fdir;

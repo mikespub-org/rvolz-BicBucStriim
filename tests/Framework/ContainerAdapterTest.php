@@ -1,7 +1,10 @@
 <?php
 
+namespace BicBucStriim\Tests\Framework;
+
 use BicBucStriim\Framework\ContainerAdapter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the PSR-11 container wrapper used by the framework-agnostic core.
@@ -11,14 +14,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * factory-resolution behaviour (Closure definitions are invoked).
  */
 #[CoversClass(ContainerAdapter::class)]
-class ContainerAdapterTest extends PHPUnit\Framework\TestCase
+class ContainerAdapterTest extends TestCase
 {
     /**
      * Minimal PSR-11 container implementation that does NOT expose set().
      */
-    private function makePsr11Container(array $entries = []): Psr\Container\ContainerInterface
+    private function makePsr11Container(array $entries = []): \Psr\Container\ContainerInterface
     {
-        return new class ($entries) implements Psr\Container\ContainerInterface {
+        return new class ($entries) implements \Psr\Container\ContainerInterface {
             /** @var array<string, mixed> */
             private array $entries;
 
@@ -99,8 +102,8 @@ class ContainerAdapterTest extends PHPUnit\Framework\TestCase
         // It's only triggered when the wrapped container exposes a call() method.
         $calls = 0;
         $inner = $this->makePsr11Container();
-        $callable = new readonly class ($inner) implements Psr\Container\ContainerInterface {
-            public function __construct(private Psr\Container\ContainerInterface $container) {}
+        $callable = new readonly class ($inner) implements \Psr\Container\ContainerInterface {
+            public function __construct(private \Psr\Container\ContainerInterface $container) {}
 
             public function call(callable $callable)
             {

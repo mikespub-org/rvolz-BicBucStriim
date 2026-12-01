@@ -1,15 +1,18 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\ApiActions;
 use BicBucStriim\Actions\DefaultActions;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ApiActions::class)]
 #[CoversClass(DefaultActions::class)]
 #[CoversClass(TestHelper::class)]
-class ApiActionsTest extends PHPUnit\Framework\TestCase
+class ApiActionsTest extends TestCase
 {
     // @todo update when route count changes
     public const ROUTE_COUNT = 66;

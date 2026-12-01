@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BicBucStriim\Tests\Session;
 
+use BicBucStriim\Session\Session;
 use BicBucStriim\Session\SessionFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -11,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the Session cookie/segment helpers.
  */
-#[CoversClass(\BicBucStriim\Session\Session::class)]
+#[CoversClass(Session::class)]
 #[CoversClass(SessionFactory::class)]
 class SessionTest extends TestCase
 {

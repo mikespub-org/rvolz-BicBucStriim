@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 /**
  * BicBucStriim
  *
@@ -13,6 +15,7 @@ use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Functional test for the inline author notes editor in js/script.js.
@@ -32,7 +35,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
  */
 #[CoversNothing]
 #[Group('node-js')]
-class AuthorNotesScriptTest extends PHPUnit\Framework\TestCase
+class AuthorNotesScriptTest extends TestCase
 {
     private const int AUTHOR_ID = 5;
     private const string TYPED_NOTE = '## Hello world!';
@@ -69,13 +72,13 @@ class AuthorNotesScriptTest extends PHPUnit\Framework\TestCase
      */
     private function extractNoteEditorStructure(string $html): array
     {
-        $dom = new DOMDocument();
+        $dom = new \DOMDocument();
         libxml_use_internal_errors(true);
         $loaded = $dom->loadHTML($html);
         libxml_clear_errors();
         $this->assertNotEquals(false, $loaded, 'Rendered author notes markup could not be parsed');
 
-        $xpath = new DOMXPath($dom);
+        $xpath = new \DOMXPath($dom);
 
         $forms = $xpath->query('//form[@id="author-note-edit"]');
         $this->assertSame(1, $forms->length, 'Expected exactly one form#author-note-edit');

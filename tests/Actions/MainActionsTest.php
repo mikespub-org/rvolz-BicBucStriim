@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Actions;
+
 use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\DefaultActions;
 use BicBucStriim\Actions\MainActions;
@@ -12,6 +14,8 @@ use BicBucStriim\Utilities\ResponseUtil;
 use BicBucStriim\Security\AuthServices;
 use Slim\Factory\AppFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 
@@ -19,7 +23,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(DefaultActions::class)]
 #[CoversClass(TestHelper::class)]
 #[CoversClass(Mailer::class)]
-class MainActionsTest extends PHPUnit\Framework\TestCase
+class MainActionsTest extends TestCase
 {
     public static function getExpectedRoutes()
     {
@@ -242,7 +246,7 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\Depends('testAppBootstrap')]
-    #[\PHPUnit\Framework\Attributes\DataProvider('getExpectedRoutes')]
+    #[DataProvider('getExpectedRoutes')]
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testAppGetRequest($input, $output, $methods, $pattern, ...$args): void
     {
@@ -285,7 +289,7 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
         $authService->expects($this->once())
             ->method('login')
             ->with($auth, ['username' => 'admin', 'password' => 'secret'])
-            ->willThrowException(new Exception('Invalid credentials'));
+            ->willThrowException(new \Exception('Invalid credentials'));
         $responder->expects($this->never())->method('redirect');
         $action->expects($this->once())
             ->method('render')
@@ -329,7 +333,7 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
         $authService->expects($this->once())
             ->method('login')
             ->with($auth, ['username' => 'admin', 'password' => 'secret'])
-            ->willThrowException(new Exception('Invalid credentials'));
+            ->willThrowException(new \Exception('Invalid credentials'));
         $responder->expects($this->never())->method('redirect');
         $action->expects($this->once())
             ->method('render')
@@ -372,9 +376,9 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
         $action->method('render')->willReturn($response);
         $action->method('buildPage')->willReturn(['page' => 'login']);
 
-        new ReflectionProperty(DefaultActions::class, 'requester')
+        new \ReflectionProperty(DefaultActions::class, 'requester')
             ->setValue($action, $requester);
-        new ReflectionProperty(DefaultActions::class, 'responder')
+        new \ReflectionProperty(DefaultActions::class, 'responder')
             ->setValue($action, $responder);
 
         return [$action, $authService, $auth, $responder, $response];
@@ -445,7 +449,7 @@ class MainActionsTest extends PHPUnit\Framework\TestCase
         $this->assertStringContainsString('<input type="hidden" name="redirect" value="/titles/7/">', $body);
     }
 
-    #[PHPUnit\Framework\Attributes\DataProvider('getLoginPolicyMustLogin2Cases')]
+    #[DataProvider('getLoginPolicyMustLogin2Cases')]
     public function testGetLoginPolicyMustLogin2(string $routeName, string $expected): void
     {
         $this->assertSame($expected, MainActions::getLoginPolicy($routeName, 2));

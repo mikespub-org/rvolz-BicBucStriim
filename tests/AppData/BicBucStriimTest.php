@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\AppData;
+
 if (!defined('REDBEAN_MODEL_PREFIX')) {
     define('REDBEAN_MODEL_PREFIX', '\\BicBucStriim\\Models\\');
 }
@@ -9,12 +11,13 @@ use BicBucStriim\Models\Calibrething;
 use BicBucStriim\Models\Config;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(BicBucStriim::class)]
 #[CoversClass(Calibrething::class)]
 #[CoversClass(Config::class)]
 #[CoversClass(TestHelper::class)]
-class BicBucStriimTest extends PHPUnit\Framework\TestCase
+class BicBucStriimTest extends TestCase
 {
     public static $data;
     public static $datadb;

@@ -1,10 +1,13 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 use BicBucStriim\Utilities\L10n;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(L10n::class)]
-class L10nTest extends PHPUnit\Framework\TestCase
+class L10nTest extends TestCase
 {
     public function setUp(): void {}
 

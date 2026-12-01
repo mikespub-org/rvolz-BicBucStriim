@@ -2,18 +2,21 @@
 
 declare(strict_types=1);
 
+namespace BicBucStriim\Tests\Utilities;
+
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Middleware\BasePathDetector;
 use BicBucStriim\Utilities\RequestUtil;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the request façade used by every action and middleware.
  */
 #[CoversClass(RequestUtil::class)]
 #[CoversClass(BasePathDetector::class)]
-class RequestUtilTest extends PHPUnit\Framework\TestCase
+class RequestUtilTest extends TestCase
 {
     public function testValueGetterAndSetter(): void
     {

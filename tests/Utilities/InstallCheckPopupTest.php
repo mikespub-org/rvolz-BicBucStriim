@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 /**
  * BicBucStriim
  *
@@ -16,6 +18,7 @@
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
@@ -30,7 +33,7 @@ use Twig\Loader\FilesystemLoader;
  */
 #[CoversNothing]
 #[Group('node-js')]
-class InstallCheckPopupTest extends PHPUnit\Framework\TestCase
+class InstallCheckPopupTest extends TestCase
 {
     private const int EXPECTED_POPUPS = 11;
 
@@ -77,17 +80,17 @@ class InstallCheckPopupTest extends PHPUnit\Framework\TestCase
      */
     private function extractPopupStructure(string $html): array
     {
-        $dom = new DOMDocument();
+        $dom = new \DOMDocument();
         libxml_use_internal_errors(true);
         $loaded = $dom->loadHTML($html);
         libxml_clear_errors();
         $this->assertNotEquals(false, $loaded, 'Rendered installcheck markup could not be parsed');
 
-        $xpath = new DOMXPath($dom);
+        $xpath = new \DOMXPath($dom);
 
         $popups = [];
         foreach ($xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " bbs-popup ")]') as $node) {
-            /** @var DOMElement $node */
+            /** @var \DOMElement $node */
             $popups[] = [
                 'id' => $node->getAttribute('id'),
                 'closeButtons' => $xpath->query('.//a[@data-rel="back"]', $node)->length,
@@ -96,7 +99,7 @@ class InstallCheckPopupTest extends PHPUnit\Framework\TestCase
 
         $triggers = [];
         foreach ($xpath->query('//a[@data-rel="popup"]') as $node) {
-            /** @var DOMElement $node */
+            /** @var \DOMElement $node */
             $triggers[] = ['href' => $node->getAttribute('href')];
         }
 

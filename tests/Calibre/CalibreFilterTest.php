@@ -1,10 +1,13 @@
 <?php
 
+namespace BicBucStriim\Tests\Calibre;
+
 use BicBucStriim\Calibre\CalibreFilter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CalibreFilter::class)]
-class CalibreFilterTest extends PHPUnit\Framework\TestCase
+class CalibreFilterTest extends TestCase
 {
     public function setUp(): void {}
 

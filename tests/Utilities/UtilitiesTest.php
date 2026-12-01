@@ -1,17 +1,20 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
+use BicBucStriim\Utilities\CalibreUtil;
 use BicBucStriim\Utilities\InputUtil;
 use BicBucStriim\Utilities\L10n;
-use BicBucStriim\Utilities\UrlInfo;
-use BicBucStriim\Utilities\CalibreUtil;
 use BicBucStriim\Utilities\RequestUtil;
+use BicBucStriim\Utilities\UrlInfo;
 use BicBucStriim\Session\SessionFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(UrlInfo::class)]
 #[CoversClass(CalibreUtil::class)]
 #[CoversClass(InputUtil::class)]
-class UtilitiesTest extends PHPUnit\Framework\TestCase
+class UtilitiesTest extends TestCase
 {
     public static $fixt;
 

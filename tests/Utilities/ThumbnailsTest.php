@@ -1,12 +1,15 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 use BicBucStriim\Utilities\ImageUtil;
 use BicBucStriim\Utilities\Thumbnails;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ImageUtil::class)]
 #[CoversClass(Thumbnails::class)]
-class ThumbnailsTest extends PHPUnit\Framework\TestCase
+class ThumbnailsTest extends TestCase
 {
     public static $data;
 

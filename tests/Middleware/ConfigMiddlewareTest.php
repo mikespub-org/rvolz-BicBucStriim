@@ -2,28 +2,27 @@
 
 declare(strict_types=1);
 
+namespace BicBucStriim\Tests\Middleware;
+
 use BicBucStriim\AppData\BicBucStriim;
 use BicBucStriim\AppData\Settings;
 use BicBucStriim\Middleware\CalibreConfigMiddleware;
 use BicBucStriim\Middleware\OwnConfigMiddleware;
-use BicBucStriim\Session\SessionFactory;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for the boot-time config middlewares plus the Session cookie helpers.
+ * Tests for the boot-time config middlewares.
  *
  * CalibreConfigMiddleware redirects to /admin/configuration/ unless the
  * Calibre library is usable (or the request targets login/config pages).
- * OwnConfigMiddleware maps the BBS config DB status to OK/OOPS/OLD. Session
- * covers getCookie/setCookie and the local/auth segment names.
+ * OwnConfigMiddleware maps the BBS config DB status to OK/OOPS/OLD.
  */
 #[CoversClass(CalibreConfigMiddleware::class)]
 #[CoversClass(OwnConfigMiddleware::class)]
-#[CoversClass(\BicBucStriim\Session\Session::class)]
-#[CoversClass(SessionFactory::class)]
-class ConfigMiddlewareTest extends PHPUnit\Framework\TestCase
+class ConfigMiddlewareTest extends TestCase
 {
     public function testCalibreLoginPageAlwaysPasses(): void
     {

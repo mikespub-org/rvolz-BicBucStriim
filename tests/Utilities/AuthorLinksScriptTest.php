@@ -1,5 +1,7 @@
 <?php
 
+namespace BicBucStriim\Tests\Utilities;
+
 /**
  * BicBucStriim
  *
@@ -13,6 +15,7 @@ use BicBucStriim\Utilities\TestHelper;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Functional test for the inline author links editor in js/script.js.
@@ -34,7 +37,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
  */
 #[CoversNothing]
 #[Group('node-js')]
-class AuthorLinksScriptTest extends PHPUnit\Framework\TestCase
+class AuthorLinksScriptTest extends TestCase
 {
     private const int AUTHOR_ID = 5;
 
@@ -70,13 +73,13 @@ class AuthorLinksScriptTest extends PHPUnit\Framework\TestCase
      */
     private function extractLinksEditorStructure(string $html): array
     {
-        $dom = new DOMDocument();
+        $dom = new \DOMDocument();
         libxml_use_internal_errors(true);
         $loaded = $dom->loadHTML($html);
         libxml_clear_errors();
         $this->assertNotEquals(false, $loaded, 'Rendered author details markup could not be parsed');
 
-        $xpath = new DOMXPath($dom);
+        $xpath = new \DOMXPath($dom);
 
         $forms = $xpath->query('//form[@id="author-link-new"]');
         $this->assertSame(1, $forms->length, 'Expected exactly one form#author-link-new');
@@ -113,7 +116,7 @@ class AuthorLinksScriptTest extends PHPUnit\Framework\TestCase
         // reads via data-link (the fallback data-proot/data-author lives
         // on #delete-image only)
         foreach ($xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " author-link-delete ")]') as $node) {
-            /** @var DOMElement $node */
+            /** @var \DOMElement $node */
             $this->assertNotSame(
                 '',
                 $node->getAttribute('data-link'),

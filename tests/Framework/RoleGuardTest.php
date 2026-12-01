@@ -1,11 +1,14 @@
 <?php
 
+namespace BicBucStriim\Tests\Framework;
+
 use BicBucStriim\Framework\RoleGuard;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\TestHelper;
 use Middlewares\Utils\CallableHandler;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the framework-agnostic admin access guard used by the custom App.
@@ -15,14 +18,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
  */
 #[CoversClass(RoleGuard::class)]
 #[CoversClass(RequestUtil::class)]
-class RoleGuardTest extends PHPUnit\Framework\TestCase
+class RoleGuardTest extends TestCase
 {
     public function testDeniesWithoutAuthAttribute(): void
     {
         $guard = new RoleGuard(new Psr17Factory());
         $request = RequestUtil::getServerRequest('GET', '/admin/');
         $handler = new CallableHandler(function ($request) {
-            throw new RuntimeException('handler must not be reached');
+            throw new \RuntimeException('handler must not be reached');
         });
 
         $response = $guard->process($request, $handler);
@@ -38,7 +41,7 @@ class RoleGuardTest extends PHPUnit\Framework\TestCase
         $auth = TestHelper::getAuth($request, ['role' => 0]);
         $request = $request->withAttribute(RequestUtil::BBS_AUTH, $auth);
         $handler = new CallableHandler(function ($request) {
-            throw new RuntimeException('handler must not be reached');
+            throw new \RuntimeException('handler must not be reached');
         });
 
         $response = $guard->process($request, $handler);
@@ -88,6 +91,6 @@ class RoleGuardTest extends PHPUnit\Framework\TestCase
 
     public function testHasGuardIgnoresUnrelatedMiddleware(): void
     {
-        $this->assertFalse(RoleGuard::hasGuard(['OtherMiddleware', new stdClass()]));
+        $this->assertFalse(RoleGuard::hasGuard(['OtherMiddleware', new \stdClass()]));
     }
 }
