@@ -1,0 +1,54 @@
+{% extends 'main.twig' %}
+
+{% block pid %}id="pcache_stats"{%endblock%}
+{% block content %}
+
+<h1>{{ page.glob.l10n.cache_stats }}</h1>
+{% include "flash_messages.twig" %}
+
+{% if stats.stats_available %}
+<h2>{{ adapter }}</h2>
+<ul class="bbs-listview" data-role="listview">
+    <li class="bbs-list-item">
+        <div class="bbs-list-info">
+            <p class="bbs-list-meta">{{ page.glob.l10n.cache_entries }}: <strong>{{ stats.num_entries }}</strong></p>
+            {% if stats.mem_size is defined %}<p class="bbs-list-meta">{{ page.glob.l10n.cache_memory }}: {{ stats.mem_size }} bytes</p>{% endif %}
+            {% if stats.mem_avail is defined %}<p class="bbs-list-meta">{{ page.glob.l10n.cache_memory_avail }}: {{ stats.mem_avail }} bytes</p>{% endif %}
+            {% if stats.directory is defined %}<p class="bbs-list-meta">{{ page.glob.l10n.cache_directory }}: {{ stats.directory }}</p>{% endif %}
+            {% if stats.total_size is defined %}<p class="bbs-list-meta">{{ page.glob.l10n.cache_total_size }}: {{ stats.total_size }} bytes</p>{% endif %}
+        </div>
+    </li>
+</ul>
+
+<h3>{{ page.glob.l10n.cache_entries_list }}</h3>
+{% if entries|length > 0 %}
+<table style="width: 100%; border-collapse: collapse;">
+    <thead>
+        <tr style="border-bottom: 1px solid #ccc;">
+            <th style="text-align: left; padding: 4px; {{ sort == 'key' ? 'color: #0066cc;' : '' }}"><a href="{{ page.rot }}/extra/cache/?sort=key">{{ page.glob.l10n.cache_key }}</a></th>
+            <th style="text-align: left; padding: 4px; {{ sort == 'size' ? 'color: #0066cc;' : '' }}"><a href="{{ page.rot }}/extra/cache/?sort=size">{{ page.glob.l10n.cache_size }}</a></th>
+            <th style="text-align: left; padding: 4px; {{ sort == 'mtime' ? 'color: #0066cc;' : '' }}"><a href="{{ page.rot }}/extra/cache/?sort=mtime">{{ page.glob.l10n.cache_mtime }}</a></th>
+            <th style="text-align: left; padding: 4px; {{ sort == 'ttl' ? 'color: #0066cc;' : '' }}"><a href="{{ page.rot }}/extra/cache/?sort=ttl">{{ page.glob.l10n.cache_ttl }}</a></th>
+            {% if stats.adapter == 'APCu' %}<th style="text-align: left; padding: 4px; {{ sort == 'hits' ? 'color: #0066cc;' : '' }}"><a href="{{ page.rot }}/extra/cache/?sort=hits">{{ page.glob.l10n.cache_hits }}</a></th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in entries %}
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 4px;">{{ entry.key }}</td>
+            <td style="padding: 4px;">{{ entry.size ?? '-' }}</td>
+            <td style="padding: 4px;">{{ entry.mtime ? entry.mtime|date('Y-m-d H:i:s') : '-' }}</td>
+            <td style="padding: 4px;">{{ entry.ttl ?? '-' }}</td>
+            {% if stats.adapter == 'APCu' %}<td style="padding: 4px;">{{ entry.hits }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>{{ page.glob.l10n.cache_no_entries }}</p>
+{% endif %}
+{% else %}
+<p>{{ page.glob.l10n.cache_no_stats }}</p>
+{% endif %}
+
+{% endblock %}

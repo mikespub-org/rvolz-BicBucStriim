@@ -6,6 +6,7 @@ use BicBucStriim\Actions\ActionRegistry;
 use BicBucStriim\Actions\ExtraActions;
 use BicBucStriim\AppData\BicBucStriim;
 use BicBucStriim\AppData\Settings;
+use BicBucStriim\Utilities\CacheUtil;
 use BicBucStriim\Utilities\RequestUtil;
 use BicBucStriim\Utilities\RouteUtil;
 use BicBucStriim\Utilities\TestHelper;
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(CacheUtil::class)]
 #[CoversClass(ExtraActions::class)]
 class ExtraActionsTest extends TestCase
 {
@@ -23,6 +25,7 @@ class ExtraActionsTest extends TestCase
             // 'name' => [method(s), path, ...middleware(s), callable] with '$self' string
             'extra-loader-path' => ['GET', '/loader/{path:.*}', ['$self', 'loader']],
             'extra-loader' => ['GET', '/loader', ['$self', 'loader']],
+            'extra-cache' => ['GET', '/cache/', ['$self', 'cache']],
             'extra' => ['GET', '/', ['$self', 'extra']],
         ];
     }
@@ -70,6 +73,30 @@ class ExtraActionsTest extends TestCase
 
         $expected = '<title>BicBucStriim :: Extra</title>';
         $response = $app->handle($request);
+        $this->assertStringContainsString($expected, (string) $response->getBody());
+    }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    public function testCacheRequest(): void
+    {
+        $app = TestHelper::getApp();
+        $request = TestHelper::getAuthRequest('GET', '/extra/cache/');
+
+        $expected = '<title>BicBucStriim :: Cache Stats</title>';
+        $response = $app->handle($request);
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertStringContainsString($expected, (string) $response->getBody());
+    }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    public function testCacheRequestSortHits(): void
+    {
+        $app = TestHelper::getApp();
+        $request = TestHelper::getAuthRequest('GET', '/extra/cache/', ['sort' => 'hits']);
+
+        $expected = '<title>BicBucStriim :: Cache Stats</title>';
+        $response = $app->handle($request);
+        $this->assertEquals(200, $response->getStatusCode());
         $this->assertStringContainsString($expected, (string) $response->getBody());
     }
 

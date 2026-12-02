@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.x.x] - 20xx-xx-xx
 ### Added
+- Add cache stats for CachingMiddleware entries in ExtraActions
 - Add login required for download option (`must_login == 2`) to protect book downloads and Kindle delivery
 - Add optional Twig template cache directory configuration
 - Split off `AuthProvider` and add `getLoginPolicy()` in Actions for cleaner login rule handling

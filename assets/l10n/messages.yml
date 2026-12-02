@@ -711,6 +711,66 @@ book_details:
   gl: Detalle dos libros
   es: Detalles del libro
   pl: Szczegóły książki
+cache_description:
+  en: View cache statistics and entries
+  de: Cache-Statistiken und Einträge anzeigen
+  fr: Voir les statistiques et les entrées du cache
+cache_directory:
+  en: Cache directory
+  de: Cache-Verzeichnis
+  fr: Répertoire du cache
+cache_entries:
+  en: Cache entries
+  de: Cache-Einträge
+  fr: Entrées du cache
+cache_entries_list:
+  en: Cache entries
+  de: Cache-Einträge
+  fr: Entrées du cache
+cache_hits:
+  en: Hits
+  de: Treffer
+  fr: Accès
+cache_key:
+  en: Key
+  de: Schlüssel
+  fr: Clé
+cache_memory:
+  en: Memory used
+  de: Genutzter Speicher
+  fr: Mémoire utilisée
+cache_memory_avail:
+  en: Memory available
+  de: Speicher verfügbar
+  fr: Mémoire disponible
+cache_mtime:
+  en: Modified
+  de: Geändert
+  fr: Modifié
+cache_no_entries:
+  en: No cache entries found.
+  de: Keine Cache-Einträge gefunden.
+  fr: Aucune entrée de cache trouvée.
+cache_no_stats:
+  en: Cache statistics not available for this adapter.
+  de: Cache-Statistiken für diesen Adapter nicht verfügbar.
+  fr: Statistiques de cache non disponibles pour cet adaptateur.
+cache_size:
+  en: Size
+  de: Größe
+  fr: Taille
+cache_stats:
+  en: Cache Stats
+  de: Cache-Statistiken
+  fr: Statistiques du cache
+cache_total_size:
+  en: Total size
+  de: Gesamtgröße
+  fr: Taille totale
+cache_ttl:
+  en: TTL (s)
+  de: TTL (s)
+  fr: TTL (s)
 calibre_dir1:
   hu: Calibre könyvtár elérési útja
   de: Calibre Bibliotheksverzeichnis

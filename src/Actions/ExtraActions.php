@@ -11,11 +11,13 @@
 
 namespace BicBucStriim\Actions;
 
+use BicBucStriim\Utilities\CacheUtil;
 use Marsender\EPubLoader\RequestHandler;
 use Marsender\EPubLoader\App\ExtraActions as LoaderActions;
 use Marsender\EPubLoader\Models\AuthorInfo;
 use Marsender\EPubLoader\Models\BookInfo;
 use Marsender\EPubLoader\Models\SeriesInfo;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -46,6 +48,7 @@ class ExtraActions extends DefaultActions
             // name => method(s), path, ...middleware(s), callable
             'extra-loader-path' => ['GET', '/loader/{path:.*}', [$self, 'loader']],
             'extra-loader' => ['GET', '/loader', [$self, 'loader']],
+            'extra-cache' => ['GET', '/cache/', [$self, 'cache']],
             'extra' => ['GET', '/', [$self, 'extra']],
         ];
     }
@@ -61,6 +64,12 @@ class ExtraActions extends DefaultActions
                 'external' => true,
             ];
         }
+        $options[] = [
+            'id' => 'cache',
+            'label' => $this->getMessageString('cache_stats'),
+            'description' => $this->getMessageString('cache_description'),
+            'external' => false,
+        ];
         $version = $this->calibre()->getUserVersion();
         $required = $this->calibre()::USER_VERSION;
         $flash = [];
@@ -76,7 +85,7 @@ class ExtraActions extends DefaultActions
     }
 
     /**
-     * EPub Loader -> GET /metadata/loader/{path:.*} (dev only)
+     * EPub Loader -> GET /extra/loader/{path:.*} (dev only)
      * @return Response
      */
     public function loader($path = '')
@@ -334,5 +343,36 @@ class ExtraActions extends DefaultActions
             // ...
         }
         return $result;
+    }
+
+    /**
+     * Cache stats and entries -> GET /extra/cache/ (admin only)
+     * @return Response
+     */
+    public function cache()
+    {
+        $cachePool = $this->container(CacheItemPoolInterface::class);
+        if (!$cachePool) {
+            return $this->responder->error(500, 'Cache pool not available');
+        }
+
+        // Extract sort parameter from query string (default: key, ascending)
+        $sort = $this->requester->get('sort') ?? 'key';
+        // Validate sort key
+        $validSorts = ['key', 'size', 'hits', 'mtime', 'ttl'];
+        $sort = in_array($sort, $validSorts, true) ? $sort : 'key';
+        $direction = $this->requester->get('direction') ?? ($sort === 'key' ? 'asc' : 'desc');
+        $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+        $info = CacheUtil::getCacheInfo($cachePool, $sort, $direction);
+
+        return $this->render('cache.twig', [
+            'page' => $this->buildPage('cache_stats', 0, 2),
+            'adapter' => $info['adapter'] ?? get_class($cachePool),
+            'stats' => $info,
+            'entries' => $info['entries'] ?? [],
+            'sort' => $sort,
+            'direction' => $direction,
+        ]);
     }
 }

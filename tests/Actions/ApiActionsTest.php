@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 class ApiActionsTest extends TestCase
 {
     // @todo update when route count changes
-    public const ROUTE_COUNT = 66;
+    public const ROUTE_COUNT = 67;
 
     #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
