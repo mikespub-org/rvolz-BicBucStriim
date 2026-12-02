@@ -95,7 +95,7 @@ class ResponseUtilTest extends TestCase
         $resp = $util->respond('hello', 'text/plain', 201);
 
         $this->assertEquals(201, $resp->getStatusCode());
-        $this->assertEquals('text/plain', $resp->getHeaderLine('Content-type'));
+        $this->assertEquals('text/plain', $resp->getHeaderLine('Content-Type'));
         $this->assertEquals('5', $resp->getHeaderLine('Content-Length'));
         $this->assertEquals('hello', (string) $resp->getBody());
     }
@@ -104,7 +104,7 @@ class ResponseUtilTest extends TestCase
     {
         $util = new ResponseUtil(new Response());
         $resp = $util->html('<p>hi</p>');
-        $this->assertEquals('text/html', $resp->getHeaderLine('Content-type'));
+        $this->assertEquals('text/html', $resp->getHeaderLine('Content-Type'));
         $this->assertEquals('<p>hi</p>', (string) $resp->getBody());
     }
 
@@ -112,7 +112,7 @@ class ResponseUtilTest extends TestCase
     {
         $util = new ResponseUtil(new Response());
         $resp = $util->plain('just text');
-        $this->assertEquals('text/plain', $resp->getHeaderLine('Content-type'));
+        $this->assertEquals('text/plain', $resp->getHeaderLine('Content-Type'));
         $this->assertEquals('just text', (string) $resp->getBody());
     }
 
@@ -120,7 +120,7 @@ class ResponseUtilTest extends TestCase
     {
         $util = new ResponseUtil(new Response());
         $resp = $util->json(['a' => 1]);
-        $this->assertEquals('application/json', $resp->getHeaderLine('Content-type'));
+        $this->assertEquals('application/json', $resp->getHeaderLine('Content-Type'));
         // json() encodes with JSON_PRETTY_PRINT, so the body is multi-line.
         $this->assertEquals("{\n    \"a\": 1\n}", (string) $resp->getBody());
         $this->assertEquals('', $resp->getHeaderLine('Access-Control-Allow-Origin'));
@@ -202,7 +202,7 @@ class ResponseUtilTest extends TestCase
         $util = new ResponseUtil(new Response());
         $resp = $util->file($file, 'image/jpeg', 200);
 
-        $this->assertEquals('image/jpeg', $resp->getHeaderLine('Content-type'));
+        $this->assertEquals('image/jpeg', $resp->getHeaderLine('Content-Type'));
         $this->assertEquals((string) filesize($file), $resp->getHeaderLine('Content-Length'));
         $this->assertEquals('file-body-contents', (string) $resp->getBody());
         $this->assertNotEquals('', $resp->getHeaderLine('ETag'));
@@ -218,7 +218,7 @@ class ResponseUtilTest extends TestCase
         $util = new ResponseUtil(new Response());
         $resp = $util->download($file, 'application/epub+zip', 'book.epub');
 
-        $this->assertEquals('application/epub+zip', $resp->getHeaderLine('Content-type'));
+        $this->assertEquals('application/epub+zip', $resp->getHeaderLine('Content-Type'));
         $this->assertEquals('attachment; filename="book.epub"', $resp->getHeaderLine('Content-Disposition'));
         $this->assertEquals('download-body', (string) $resp->getBody());
 
@@ -229,7 +229,7 @@ class ResponseUtilTest extends TestCase
     {
         $util = new ResponseUtil(new Response());
         $resp = $util->opds('<feed/>', 'application/atom+xml');
-        $this->assertEquals('application/atom+xml', $resp->getHeaderLine('Content-type'));
+        $this->assertEquals('application/atom+xml', $resp->getHeaderLine('Content-Type'));
         $this->assertEquals('<feed/>', (string) $resp->getBody());
     }
 

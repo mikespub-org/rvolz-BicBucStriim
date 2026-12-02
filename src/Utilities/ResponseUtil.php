@@ -180,7 +180,7 @@ class ResponseUtil
     public function respond($content, $type, $status = 200)
     {
         // Slim framework will finalize response after slim call() and echo output in run()
-        $this->response = $this->response->withStatus($status)->withHeader('Content-type', $type)->withHeader('Content-Length', (string) strlen($content));
+        $this->response = $this->response->withStatus($status)->withHeader('Content-Type', $type)->withHeader('Content-Length', (string) strlen($content));
         $this->response->getBody()->write($content);
         return $this->response;
     }
@@ -275,7 +275,7 @@ class ResponseUtil
     public function file($filepath, $type, $status = 200)
     {
         $etag = '"' . md5((string) filemtime($filepath) . '-' . $filepath) . '"';
-        $resp = $this->response->withStatus($status)->withHeader('Content-type', $type)->withHeader('Content-Length', (string) filesize($filepath))->withHeader('ETag', $etag);
+        $resp = $this->response->withStatus($status)->withHeader('Content-Type', $type)->withHeader('Content-Length', (string) filesize($filepath))->withHeader('ETag', $etag);
         $this->response = $resp->withBody($this->factory()->createStreamFromFile($filepath));
         return $this->response;
     }
@@ -292,7 +292,7 @@ class ResponseUtil
     {
         //header("Content-Description: File Transfer");
         //header("Content-Transfer-Encoding: binary");
-        $resp = $this->response->withStatus($status)->withHeader('Content-type', $type)->withHeader('Content-Length', (string) filesize($filepath))->withHeader('Content-Disposition', "attachment; filename=\"" . $filename . "\"");
+        $resp = $this->response->withStatus($status)->withHeader('Content-Type', $type)->withHeader('Content-Length', (string) filesize($filepath))->withHeader('Content-Disposition', "attachment; filename=\"" . $filename . "\"");
         $this->response = $resp->withBody($this->factory()->createStreamFromFile($filepath));
         return $this->response;
     }
