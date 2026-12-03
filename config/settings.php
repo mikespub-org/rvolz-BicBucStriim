@@ -23,7 +23,7 @@ $dataDbPath = getenv('BBS_DATA_DB') ?: 'data/data.db';
 $mode = !empty(getenv('BBS_DEBUG_MODE')) ? 'debug' : 'production';
 #$mode = 'debug';
 #$mode = 'development';
-# Optional Twig cache dir for compiled templates, e.g. 'data/cache'
+# Optional Twig cache dir for compiled templates, e.g. 'data/cache' for dir path, true for temp dir, false for no cache
 $twigCache = getenv('BBS_TWIG_CACHE') ?: false;
 
 # Init app globals

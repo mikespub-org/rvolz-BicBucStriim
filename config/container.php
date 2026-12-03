@@ -106,6 +106,12 @@ $builder->addDefinitions([
         $twigCache = $settings['twigCache'] ?? false;
         $options = [];
         if (!empty($twigCache)) {
+            if ('1' === (string) $twigCache) {
+                $twigCache = sys_get_temp_dir() . '/bbs-cache/twig';
+                if (!is_dir($twigCache) && !mkdir($twigCache, 0o700, true)) {
+                    $twigCache = false;
+                }
+            }
             $options['cache'] = $twigCache;
         }
         $loader = new \Twig\Loader\FilesystemLoader('templates');
