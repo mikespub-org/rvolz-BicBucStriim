@@ -61,7 +61,7 @@ class CachingMiddleware extends CacheMiddleware
                     session_cache_limiter('nocache');
                 }
                 $this->log()->debug('caching_middleware: caching disabled for ' . $resource);
-                break;
+                return $handler->handle($request);
             }
         }
         // @todo prevent caching for all json API calls?
