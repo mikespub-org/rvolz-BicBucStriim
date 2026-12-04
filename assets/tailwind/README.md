@@ -21,3 +21,5 @@ Build scripts (run from this directory, Node >= 22):
 
 The composer-scripts.json file contains examples of development workflow scripts you could adapt
 for your own composer.json file.
+
+Note: this still uses Tailwind CSS v3 and cssnano v9 to remain compatible with older browsers

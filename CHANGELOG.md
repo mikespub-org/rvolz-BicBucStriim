@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add optional Twig template cache directory configuration
 - Split off `AuthProvider` and add `getLoginPolicy()` in Actions for cleaner login rule handling
 ### Changed
+- Update packages in assets/tailwind/ but remain compatible with older browsers
+- Fix save mail settings in javascript and templates - see issue #18 by @kmorber
 - Move Auth classes to BicBucStriim\Security namespace + use interfaces
 - Use LoginMiddleware in custom App, Symfony and Laravel frameworks
 - Re-sync `darksoha` theme templates with the default templates
