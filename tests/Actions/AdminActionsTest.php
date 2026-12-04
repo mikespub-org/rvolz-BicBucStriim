@@ -435,7 +435,7 @@ class AdminActionsTest extends TestCase
             'smtpenc' => 0,
         ]);
 
-        $expected = '<title>BicBucStriim :: Undefined message!</title>';
+        $expected = '"msg": "Changes applied"';
         $response = $app->handle($request);
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertStringContainsString($expected, (string) $response->getBody());

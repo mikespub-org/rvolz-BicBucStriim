@@ -568,5 +568,34 @@
         location.reload();
       }
     };
+
+    // -------------------------------------------------------------
+    // 9. Admin: SMTP / Mail Configuration
+    // -------------------------------------------------------------
+    var mailForm = document.getElementById('mailform');
+    if (mailForm) {
+      mailForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var root = mailForm.getAttribute('data-proot') || '';
+
+        ajax({
+          type: 'PUT',
+          url: root + '/admin/mail/',
+          data: {
+            username: document.getElementById('username') ? document.getElementById('username').value : '',
+            password: document.getElementById('password') ? document.getElementById('password').value : '',
+            smtpserver: document.getElementById('smtpserver') ? document.getElementById('smtpserver').value : '',
+            smtpport: document.getElementById('smtpport') ? document.getElementById('smtpport').value : '',
+            smtpenc: document.getElementById('smtpenc') ? document.getElementById('smtpenc').value : ''
+          },
+          success: function (data) {
+            showFlash(data.msg || 'Changes saved', false);
+          },
+          error: function (xhr) {
+            showFlash(xhr.responseText || 'Error saving mail configuration', true);
+          }
+        });
+      });
+    }
   });
 })();

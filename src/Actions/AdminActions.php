@@ -287,11 +287,9 @@ class AdminActions extends DefaultActions
             Settings::SMTP_ENCRYPTION => $mail_data['smtpenc'],
         ];
         $this->bbs()->saveConfigs($mail_config);
-        return $this->render('admin_mail.twig', [
-            'page' => $this->buildPage('admin_smtp', 0, 2),
-            'mail' => $mail_data,
-            'encryptions' => $this->buildEncryptions(),
-            'isadmin' => $this->requester->isAdmin()]);
+        $msg = $this->getMessageString('admin_modified');
+        $data = ['msg' => $msg];
+        return $this->responder->json($data);
     }
 
 

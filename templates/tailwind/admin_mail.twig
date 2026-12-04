@@ -5,7 +5,9 @@
 {% include "flash_messages_admin.twig" %}
 
 <p>{{page.glob.l10n.admin_mail_legend}}</p>
-<form action="{{page.rot}}/admin/mail/" method="put" id="mailform">
+<form action="{{page.rot}}/admin/mail/" method="put" id="mailform"
+	data-proot="{{ page.rot }}"
+	x-data="adminMail()" @submit.prevent="save()">
 	<fieldset class="config-fieldset">
 		<label for="username">{{page.glob.l10n.admin_username}}</label>
 		<input name="username" id="username" type="text" 

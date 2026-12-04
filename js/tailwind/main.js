@@ -149,3 +149,27 @@ window.adminUserEdit = function() {
         }
     };
 };
+
+window.adminMail = function() {
+    return {
+        save: async function() {
+            var form = document.getElementById("mailform");
+            var root = form.getAttribute("data-proot") || "";
+
+            try {
+                var response = await window.sendUserRequest(
+                    "PUT", root + "/admin/mail/", {
+                        username: document.getElementById("username").value,
+                        password: document.getElementById("password").value,
+                        smtpserver: document.getElementById("smtpserver").value,
+                        smtpport: document.getElementById("smtpport").value,
+                        smtpenc: document.getElementById("smtpenc").value
+                    }
+                );
+                window.showUserFlash(response.msg || "Changes saved.", false);
+            } catch (error) {
+                window.showUserFlash(error.message || "Error saving mail configuration.", true);
+            }
+        }
+    };
+};
