@@ -58,4 +58,12 @@ class SymfonyRenderer implements RendererInterface
         $function = new \Twig\TwigFunction($name, $callback);
         $this->twig->addFunction($function);
     }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getCache(): bool|string|\Twig\Cache\CacheInterface
+    {
+        return $this->twig->getCache();
+    }
 }

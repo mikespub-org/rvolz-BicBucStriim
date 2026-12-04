@@ -37,4 +37,9 @@ interface RendererInterface
      * @param callable $callback The callable that implements the function.
      */
     public function addFunction(string $name, callable $callback): void;
+
+    /**
+     * Gets the current cache implementation.
+     */
+    public function getCache(): bool|string|\Twig\Cache\CacheInterface;
 }

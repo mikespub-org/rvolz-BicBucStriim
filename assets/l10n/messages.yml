@@ -771,6 +771,10 @@ cache_ttl:
   en: TTL (s)
   de: TTL (s)
   fr: TTL (s)
+cache_twig:
+  en: Twig Cache
+  de: Twig-Cache
+  fr: Cache Twig
 calibre_dir1:
   hu: Calibre könyvtár elérési útja
   de: Calibre Bibliotheksverzeichnis

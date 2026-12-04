@@ -101,6 +101,7 @@ $messages = [
     'cache_stats' => 'Statistiques du cache',
     'cache_total_size' => 'Taille totale',
     'cache_ttl' => 'TTL (s)',
+    'cache_twig' => 'Cache Twig',
     'calibre_dir1' => 'Chemin vers la bibliothèque Calibre',
     'calibre_dir2' => 'Exemple : /volume1/books',
     'calibre_dir_expl' => 'Le chemin vers le répertoire où se trouve votre bibliothèque Calibre. Saisissez le chemin/nom de répertoire complet.',

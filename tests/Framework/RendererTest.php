@@ -23,14 +23,14 @@ use PHPUnit\Framework\TestCase;
 class RendererTest extends TestCase
 {
     /** @return array{string, \Twig\Environment} */
-    private function makeTwig(array $templates): array
+    private function makeTwig(array $templates, array $options = []): array
     {
         $dir = sys_get_temp_dir() . '/bbs-renderer-' . uniqid();
         mkdir($dir);
         foreach ($templates as $name => $content) {
             file_put_contents($dir . '/' . $name, $content);
         }
-        $twig = new \Twig\Environment(new \Twig\Loader\FilesystemLoader($dir));
+        $twig = new \Twig\Environment(new \Twig\Loader\FilesystemLoader($dir), $options);
         return [$dir, $twig];
     }
 
@@ -65,6 +65,27 @@ class RendererTest extends TestCase
             $renderer = $this->makeRenderer($label, $twig);
             $renderer->addFilter('shout', fn(string $s): string => strtoupper($s) . '!');
             $this->assertSame('AB!', $renderer->render('hello.twig'), $label);
+        }
+    }
+
+    public function testGetCacheIsFalseByDefault(): void
+    {
+        // With no 'cache' option, Twig does not cache compiled templates.
+        foreach (['twig', 'laravel', 'symfony'] as $label) {
+            [$dir, $twig] = $this->makeTwig(['hello.twig' => 'hi {{ name }}']);
+            $renderer = $this->makeRenderer($label, $twig);
+            $this->assertFalse($renderer->getCache(), $label);
+        }
+    }
+
+    public function testGetCacheReturnsConfiguredCache(): void
+    {
+        $cacheDir = sys_get_temp_dir() . '/bbs-renderer-cache-' . uniqid();
+        mkdir($cacheDir);
+        foreach (['twig', 'laravel', 'symfony'] as $label) {
+            [$dir, $twig] = $this->makeTwig(['hello.twig' => 'hi {{ name }}'], ['cache' => $cacheDir]);
+            $renderer = $this->makeRenderer($label, $twig);
+            $this->assertSame($cacheDir, $renderer->getCache(), $label);
         }
     }
 

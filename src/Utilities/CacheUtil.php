@@ -29,8 +29,7 @@ class CacheUtil
      */
     public static function getCacheInfo($cachePool, $sort = 'key', $direction = 'asc'): array
     {
-        // Initialize sort direction state per adapter if not set
-        $adapterClass = get_class($cachePool);
+        $adapterClass = $cachePool::class;
 
         if ($cachePool instanceof ApcuAdapter) {
             return self::getApcuInfo($sort, $direction);
@@ -198,5 +197,95 @@ class CacheUtil
                 return strcmp($a['key'] ?? '', $b['key'] ?? '');
             },
         };
+    }
+
+    /**
+     * Get Twig cache summary stats
+     * @param bool|string|\Twig\Cache\CacheInterface $cache
+     * @param bool $clear Whether to delete compiled template files
+     * @return array{enabled: bool, available: bool, directory?: string, num_entries?: int, total_size?: int, cleared?: int}
+     */
+    public static function getTwigCacheStats($cache, $clear = false): array
+    {
+        if ($cache === false) {
+            return [
+                'enabled' => false,
+                'available' => false,
+            ];
+        }
+
+        if (is_string($cache)) {
+            $directory = rtrim($cache, '/');
+            if (!is_dir($directory)) {
+                return [
+                    'enabled' => true,
+                    'available' => false,
+                    'directory' => $directory,
+                ];
+            }
+
+            if ($clear) {
+                $deleted = self::clearTwigCache($directory);
+                return [
+                    'enabled' => true,
+                    'available' => true,
+                    'directory' => $directory,
+                    'num_entries' => 0,
+                    'total_size' => 0,
+                    'cleared' => $deleted,
+                ];
+            }
+
+            $numEntries = 0;
+            $totalSize = 0;
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($directory, \RecursiveDirectoryIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::LEAVES_ONLY
+            );
+            foreach ($iterator as $file) {
+                if ($file->isFile() && $file->getExtension() === 'php') {
+                    $numEntries++;
+                    $totalSize += $file->getSize();
+                }
+            }
+
+            return [
+                'enabled' => true,
+                'available' => true,
+                'directory' => $directory,
+                'num_entries' => $numEntries,
+                'total_size' => $totalSize,
+            ];
+        }
+
+        // Custom \Twig\Cache\CacheInterface implementation - cannot introspect
+        return [
+            'enabled' => true,
+            'available' => false,
+        ];
+    }
+
+    /**
+     * Clear Twig cache directory
+     * @param string $directory
+     * @return int
+     */
+    public static function clearTwigCache($directory)
+    {
+        $deleted = 0;
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($directory, \RecursiveDirectoryIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($iterator as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                if (@unlink($file->getPathname())) {
+                    $deleted++;
+                }
+            } elseif ($file->isDir()) {
+                @rmdir($file->getPathname());
+            }
+        }
+        return $deleted;
     }
 }

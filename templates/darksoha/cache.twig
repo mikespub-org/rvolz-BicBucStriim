@@ -6,6 +6,28 @@
 <h1>{{ page.glob.l10n.cache_stats }}</h1>
 {% include "flash_messages.twig" %}
 
+{% if twigCache.enabled %}
+<h2>{{ page.glob.l10n.cache_twig }}</h2>
+{% if twigCache.available %}
+<ul class="bbs-listview" data-role="listview">
+    <li class="bbs-list-item">
+        <div class="bbs-list-info">
+            <p class="bbs-list-meta">{{ page.glob.l10n.cache_entries }}: <strong>{{ twigCache.num_entries }}</strong></p>
+            {% if twigCache.directory is defined %}<p class="bbs-list-meta">{{ page.glob.l10n.cache_directory }}: {{ twigCache.directory }}</p>{% endif %}
+            {% if twigCache.total_size is defined %}<p class="bbs-list-meta">{{ page.glob.l10n.cache_total_size }}: {{ twigCache.total_size }} bytes</p>{% endif %}
+        </div>
+        {% if twigCache.num_entries > 0 %}
+        <div class="bbs-btn-group" style="margin-top: 10px; margin-right: 10px; justify-content: flex-end;">
+            <a class="bbs-btn bbs-btn-danger bbs-btn-mini" href="{{ page.rot }}/extra/cache/?twig_clear=1">{{ page.glob.l10n.delete }}</a>
+        </div>
+        {% endif %}
+    </li>
+</ul>
+{% else %}
+<p>{{ page.glob.l10n.cache_no_stats }}</p>
+{% endif %}
+{% endif %}
+
 {% if stats.stats_available %}
 <h2>{{ adapter }}</h2>
 <ul class="bbs-listview" data-role="listview">
@@ -17,6 +39,11 @@
             {% if stats.directory is defined %}<p class="bbs-list-meta">{{ page.glob.l10n.cache_directory }}: {{ stats.directory }}</p>{% endif %}
             {% if stats.total_size is defined %}<p class="bbs-list-meta">{{ page.glob.l10n.cache_total_size }}: {{ stats.total_size }} bytes</p>{% endif %}
         </div>
+        {% if stats.num_entries > 0 %}
+        <div class="bbs-btn-group" style="margin-top: 10px; margin-right: 10px; justify-content: flex-end;">
+            <a class="bbs-btn bbs-btn-danger bbs-btn-mini" href="{{ page.rot }}/extra/cache/?clear=1">{{ page.glob.l10n.delete }}</a>
+        </div>
+        {% endif %}
     </li>
 </ul>
 

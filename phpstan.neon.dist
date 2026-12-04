@@ -13,6 +13,7 @@ parameters:
         - src/Framework/*
         - vendor/*
         - work/*
+        - data/*
         - rector.php
     universalObjectCratesClasses:
         - RedBeanPHP\OODBBean

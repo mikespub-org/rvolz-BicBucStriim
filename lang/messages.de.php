@@ -101,6 +101,7 @@ $messages = [
     'cache_stats' => 'Cache-Statistiken',
     'cache_total_size' => 'Gesamtgröße',
     'cache_ttl' => 'TTL (s)',
+    'cache_twig' => 'Twig-Cache',
     'calibre_dir1' => 'Calibre Bibliotheksverzeichnis',
     'calibre_dir2' => 'Zum Beispiel: /volume1/books',
     'calibre_dir_expl' => 'Der Pfad zu ihrer Calibre-Bibliothek. Tragen sie hier den vollen Verzeichnisnamen ein.',

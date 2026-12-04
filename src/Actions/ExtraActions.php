@@ -356,6 +356,11 @@ class ExtraActions extends DefaultActions
             return $this->responder->error(500, 'Cache pool not available');
         }
 
+        $clear = $this->requester->get('clear') ? true : false;
+        if ($clear) {
+            $cachePool->clear();
+        }
+
         // Extract sort parameter from query string (default: key, ascending)
         $sort = $this->requester->get('sort') ?? 'key';
         // Validate sort key
@@ -366,13 +371,18 @@ class ExtraActions extends DefaultActions
 
         $info = CacheUtil::getCacheInfo($cachePool, $sort, $direction);
 
+        $twigCache = $this->renderer()->getCache();
+        $twigClear = $this->requester->get('twig_clear') ? true : false;
+        $twigStats = CacheUtil::getTwigCacheStats($twigCache, $twigClear);
+
         return $this->render('cache.twig', [
             'page' => $this->buildPage('cache_stats', 0, 2),
-            'adapter' => $info['adapter'] ?? get_class($cachePool),
+            'adapter' => $info['adapter'] ?? $cachePool::class,
             'stats' => $info,
             'entries' => $info['entries'] ?? [],
             'sort' => $sort,
             'direction' => $direction,
+            'twigCache' => $twigStats,
         ]);
     }
 }
