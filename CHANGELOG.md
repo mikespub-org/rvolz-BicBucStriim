@@ -5,8 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [4.x.x] - 20xx-xx-xx
+
+## [4.4.1] - 2026-12-05 Add features + fix issues
 ### Added
-- Add cache stats for CachingMiddleware entries in ExtraActions
+- Add cache stats for CachingMiddleware entries and Twig cache in ExtraActions
 - Add login required for download option (`must_login == 2`) to protect book downloads and Kindle delivery
 - Add optional Twig template cache directory configuration
 - Split off `AuthProvider` and add `getLoginPolicy()` in Actions for cleaner login rule handling
