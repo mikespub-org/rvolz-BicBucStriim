@@ -99,7 +99,9 @@ $builder->addDefinitions([
     Mailer::class => function (ContainerInterface $c) {
         # Get Mailer instance based on settings
         $settings = $c->get(Settings::class);
-        return Mailer::newInstance($settings);
+        // Use logger for debug output
+        $logger = $c->get(LoggerInterface::class);
+        return Mailer::newInstance($settings, $logger);
     },
     \Twig\Environment::class => function (ContainerInterface $c) {
         $settings = $c->get('settings');

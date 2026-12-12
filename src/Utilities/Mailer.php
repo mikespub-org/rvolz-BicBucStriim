@@ -5,6 +5,7 @@ namespace BicBucStriim\Utilities;
 use BicBucStriim\AppData\Settings;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
+use Psr\Log\LoggerInterface;
 use Exception;
 
 class Mailer
@@ -104,8 +105,8 @@ class Mailer
         //Tell PHPMailer to use SMTP
         $this->mailer->isSMTP();
         //Enable SMTP debugging
-        $this->mailer->SMTPDebug = SMTP::DEBUG_OFF;
-        //$this->mailer->SMTPDebug = SMTP::DEBUG_CLIENT;
+        //$this->mailer->SMTPDebug = SMTP::DEBUG_OFF;
+        $this->mailer->SMTPDebug = SMTP::DEBUG_CLIENT;
         //$this->mailer->SMTPDebug = SMTP::DEBUG_SERVER;
         //Set the hostname of the mail server
         $this->mailer->Host = $config['smtp-server'];
@@ -180,6 +181,16 @@ class Mailer
     }
 
     /**
+     * Summary of setLogger
+     * @param mixed $logger
+     * @return void
+     */
+    public function setLogger($logger)
+    {
+        $this->mailer->Debugoutput = $logger;
+    }
+
+    /**
      * Returns a dump of the last sending process. Just for troubleshooting.
      * @return string
      */
@@ -223,9 +234,10 @@ class Mailer
     /**
      * Get new Mailer instance
      * @param Settings $settings
+     * @param ?LoggerInterface $logger
      * @return self
      */
-    public static function newInstance($settings)
+    public static function newInstance($settings, $logger = null)
     {
         if ($settings->mailer == static::SMTP) {
             $mail = [
@@ -246,6 +258,9 @@ class Mailer
             $mailer = new self(static::MOCK);
         } else {
             $mailer = new self(static::MAIL);
+        }
+        if (!empty($logger)) {
+            $mailer->setLogger($logger);
         }
         return $mailer;
     }
