@@ -19,8 +19,8 @@
         "php": ">=8.4",
         "michelf/php-markdown": "^2.0",
         "slim/slim": "^4.16",
-        "phpmailer/phpmailer": "^7.3",
-        "twig/twig": "^3.31",
+        "phpmailer/phpmailer": "^7.5",
+        "twig/twig": "^3.32",
         "aura/auth": "^7.0",
         "aura/session": "^7.0",
         "gabordemooij/redbean": "dev-master",
@@ -39,7 +39,7 @@
         "symfony/cache": "^7.4 || ^8.2"
     },
     "require-dev": {
-        "phpunit/phpunit": "^13.4",
+        "phpunit/phpunit": "^13.5",
         "mikespub/epub-loader": "^4.2"
     },
     "suggest": {

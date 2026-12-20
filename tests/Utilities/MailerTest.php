@@ -40,7 +40,9 @@ class MailerTest extends TestCase
         $message_success = $mailer->createBookMessage($bookpath, $subject, $recipient, $sender, $filename);
         $this->assertEquals(1, $message_success);
 
+        ob_start();
         $send_success = $mailer->sendMessage();
+        $output = (string) ob_get_clean();
         $this->assertEquals($expected, $send_success);
         $dump = $mailer->getDump();
         $this->assertStringContainsString($result, $dump);
